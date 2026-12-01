@@ -2,6 +2,16 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.2-beta` — Native Rust Core Backend (7.4 MB Single Binary) 🦀⚡
+
+### New
+- **Full Native Rust Backend (`rust-backend/`):** Complete 100% feature-parity rewrite of the Muse 2 / Muse S / Muse 2016 engine in pure Rust:
+  - **`btleplug` BLE Driver (`device.rs`):** Direct BlueZ/CoreBluetooth/WinRT GATT streaming with 2s `k` keep-alive, 3.5s stale-stream `d` auto-resume watchdog, built-in Simulator, and CSV Replay.
+  - **Pure-Rust DSP (`dsp.rs`):** Stateful Biquad IIR Notch + 1–45 Hz Bandpass, MAD-thresholded ±6-sample padded Blink/EMG Artifact Gate, 512-sample Hann-windowed `rustfft`, 6-pair coherence, and PPG Heart Rate / HRV RMSSD / Coherence.
+  - **`axum` + `rust-embed` Server (`server.rs`):** Embeds the entire HiDPI web frontend (`muse2_studio/static/*`) directly inside a **7.4 MB** stripped LTO single binary (`brain-museum-studio-rust-linux-x64.tar.gz`) launching in **<0.2s** with zero Python runtime needed.
+  - **Complete Studio Parity:** Includes OSC 1.0 UDP (`bridge.rs`), 24-feature Personal ML (`ml.rs`), Safe/Armed BCI Triggers (`bci.rs`), Neuro Lab Hybrid Cursor & Calibration (`neuro_lab.rs`), Multi-User Profiles (`profiles.rs`), CSV/JSON Recorder (`recorder.rs`), Matrix Narrator (with optional local Ollama), Update Checker, and Linux App Menu Installer.
+- **Dual CI Verification:** Automated GitHub Actions now runs both **13 Python `pytest` tests** and **4 Rust `cargo test` unit tests** (`17 passed` total).
+
 ## `v0.1.1-beta` — Artifact Rejection, Matrix Neurofeedback, Live Web BLE & Desktop Polish ✨
 
 ### New

@@ -1,0 +1,172 @@
+//! Brain Museum Studio — Native Rust Standalone Entrypoint & CLI.
+
+mod bci;
+mod bridge;
+mod device;
+mod dsp;
+mod ml;
+mod neuro_lab;
+mod profiles;
+mod protocol;
+mod recorder;
+mod server;
+
+use std::net::TcpListener;
+use std::path::PathBuf;
+use std::process::Command;
+
+use clap::Parser;
+
+#[derive(Parser, Debug)]
+#[command(name = "brain-museum-studio", version, about = "Native Rust Muse 2 / Muse S EEG & PPG Neurotech Studio")]
+struct Cli {
+    /// Host address to bind
+    #[arg(long, default_value = "127.0.0.1")]
+    host: String,
+
+    /// Port to listen on (auto-increments if busy)
+    #[arg(long, default_value_t = 8765)]
+    port: u16,
+
+    /// Open in default browser instead of chromeless app window
+    #[arg(long)]
+    browser: bool,
+
+    /// Headless server mode (do not launch any window)
+    #[arg(long)]
+    headless: bool,
+}
+
+fn find_free_port(host: &str, start: u16) -> u16 {
+    for p in start..(start + 25) {
+        if TcpListener::bind((host, p)).is_ok() {
+            return p;
+        }
+    }
+    0
+}
+
+fn launch_ui(url: &str, prefer_browser: bool) {
+    if !prefer_browser {
+        // Prefer chromeless standalone app window (Chromium / Brave / Chrome / Edge)
+        for bin in ["brave-browser", "google-chrome", "chromium", "chromium-browser", "microsoft-edge"] {
+            if Command::new(bin).arg(format!("--app={url}")).spawn().is_ok() {
+                return;
+            }
+        }
+    }
+    #[cfg(target_os = "linux")]
+    let _ = Command::new("xdg-open").arg(url).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = Command::new("open").arg(url).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = Command::new("cmd").args(["/C", "start", url]).spawn();
+}
+
+#[tokio::main]
+async fn main() {
+    tracing_subscriber::fmt::init();
+    let cli = Cli::parse();
+
+    let data_root = dirs::home_dir()
+        .map(|h| h.join(".brain-museum-studio"))
+        .unwrap_or_else(|| PathBuf::from("."));
+
+    let state = server::AppState::new(data_root);
+    state.spawn_broadcaster();
+    let app = server::build_router(state);
+
+    let port = find_free_port(&cli.host, cli.port);
+    let bind_addr = format!("{}:{port}", cli.host);
+    let listener = tokio::net::TcpListener::bind(&bind_addr)
+        .await
+        .expect("Failed to bind HTTP listener");
+    let actual_port = listener.local_addr().unwrap().port();
+    let url = format!("http://{}:{actual_port}", cli.host);
+
+    println!("🧠 Brain Museum Studio (Rust v{}) listening on {url}", server::VERSION);
+
+    if !cli.headless {
+        let u = url.clone();
+        let browser = cli.browser;
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+            launch_ui(&u, browser);
+        });
+    }
+
+    axum::serve(listener, app).await.expect("Server error");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::f64::consts::PI;
+
+    #[test]
+    fn test_protocol_command_and_eeg_decode() {
+        assert_eq!(protocol::encode_command("p50"), vec![4, b'p', b'5', b'0', b'\n']);
+        // Midpoint 2048 -> 0.0 uV
+        let mut pkt = vec![0u8; 20];
+        pkt[0] = 0;
+        pkt[1] = 42;
+        for i in (2..20).step_by(3) {
+            pkt[i] = 0x80;
+            pkt[i + 1] = 0x08;
+            pkt[i + 2] = 0x00;
+        }
+        let (idx, samples) = protocol::decode_eeg_packet(&pkt).unwrap();
+        assert_eq!(idx, 42);
+        assert_eq!(samples.len(), 12);
+        assert!(samples.iter().all(|v| v.abs() < 1e-6));
+    }
+
+    #[test]
+    fn test_dsp_alpha_and_artifact_gate() {
+        let mut sp = dsp::SignalProcessor::new();
+        let mut spiked: Vec<f64> = (0..512)
+            .map(|i| 25.0 * (2.0 * PI * 10.0 * (i as f64 / protocol::EEG_SAMPLE_RATE)).sin())
+            .collect();
+        for s in &mut spiked[100..115] {
+            *s += 500.0;
+        }
+        for ch in protocol::EEG_CHANNELS {
+            sp.push_eeg(ch, &spiked);
+        }
+        let frame = sp.drain_frame();
+        let alpha = frame["bands"]["relative"]["alpha"].as_f64().unwrap();
+        let art = frame["metrics"]["artifact_pct"].as_f64().unwrap();
+        assert!(art > 0.0);
+        assert!(alpha > 35.0, "Expected alpha > 35%, got {alpha}%");
+    }
+
+    #[test]
+    fn test_osc_packet_encoding() {
+        let pkt = bridge::encode_osc_message("/muse/metrics/focus", &[bridge::OscArg::Float(0.75)]);
+        assert_eq!(pkt.len() % 4, 0);
+        assert!(pkt.starts_with(b"/muse/metrics/focus\0"));
+    }
+
+    #[test]
+    fn test_personal_ml_train_and_predict() {
+        let tmp = std::env::temp_dir().join("bms_rust_ml_test");
+        let _ = std::fs::remove_dir_all(&tmp);
+        let mut clf = ml::PersonalStateClassifier::new(tmp.clone());
+        for i in 0..5 {
+            let mut f = vec![10.0; 24];
+            f[2] = 60.0 + i as f64;
+            clf.add_sample("Calm", f);
+            let mut g = vec![10.0; 24];
+            g[3] = 65.0 + i as f64;
+            clf.add_sample("Focus", g);
+        }
+        let st = clf.train().unwrap();
+        assert!(st.trained);
+        assert!(st.accuracy.unwrap() >= 0.8);
+        let mut probe = vec![10.0; 24];
+        probe[2] = 62.0;
+        let pred = clf.predict(&probe).unwrap();
+        assert_eq!(pred.label, "Calm");
+        let _ = std::fs::remove_dir_all(&tmp);
+    }
+}

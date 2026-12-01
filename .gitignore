@@ -8,6 +8,9 @@ dist/
 build/
 *.spec
 
+# Rust build artifacts
+rust-backend/target/
+
 # User recordings, local trained models, & secrets
 recordings/
 models/

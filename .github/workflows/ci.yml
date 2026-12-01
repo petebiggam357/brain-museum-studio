@@ -23,3 +23,13 @@ jobs:
           pip install -e . pytest
       - name: Run unit tests
         run: pytest -v
+
+  rust-test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux BLE dev headers
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path rust-backend/Cargo.toml
