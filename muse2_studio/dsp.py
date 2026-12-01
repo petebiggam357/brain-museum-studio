@@ -162,6 +162,8 @@ class SignalProcessor:
 
         self.notch_hz: Optional[float] = 60.0
         self.bandpass_enabled: bool = True
+        self.artifact_rejection: bool = True
+        self._last_artifact_pct: float = 0.0
 
         self._filters: Dict[str, _ChannelFilterBank] = {}
         self._rebuild_filters()
@@ -210,17 +212,24 @@ class SignalProcessor:
         self,
         notch_hz: Optional[float] = None,
         bandpass: Optional[bool] = None,
+        artifact_rejection: Optional[bool] = None,
         set_notch: bool = False,
     ) -> Dict[str, Any]:
         if set_notch:
             self.notch_hz = notch_hz if notch_hz in (50.0, 60.0) else None
         if bandpass is not None:
             self.bandpass_enabled = bool(bandpass)
+        if artifact_rejection is not None:
+            self.artifact_rejection = bool(artifact_rejection)
         self._rebuild_filters()
         return self.filter_config()
 
     def filter_config(self) -> Dict[str, Any]:
-        return {"notch_hz": self.notch_hz, "bandpass": self.bandpass_enabled}
+        return {
+            "notch_hz": self.notch_hz,
+            "bandpass": self.bandpass_enabled,
+            "artifact_rejection": self.artifact_rejection,
+        }
 
     def reset(self) -> None:
         for ch in EEG_CHANNELS:
@@ -316,6 +325,7 @@ class SignalProcessor:
         channel_sigs: Dict[str, np.ndarray] = {}
         high_emg_power: List[float] = []
         psd_stack: List[np.ndarray] = []
+        artifact_ratios: List[float] = []
 
         for ch in EEG_CHANNELS:
             buf = self._eeg_buffers[ch]
@@ -323,6 +333,26 @@ class SignalProcessor:
                 continue
             sig = np.asarray(buf, dtype=np.float64)
             sig = sig - np.mean(sig)
+            if self.artifact_rejection:
+                med = float(np.median(sig))
+                dev = np.abs(sig - med)
+                sigma = 1.4826 * float(np.median(dev))
+                thresh = min(130.0, max(70.0, 3.8 * sigma))
+                bad = dev > thresh
+                if np.any(bad):
+                    artifact_ratios.append(float(np.mean(bad)) * 100.0)
+                    # Pad blink/EMG mask by ±6 samples (~23 ms) to catch filter ringing shoulders
+                    bad_padded = np.convolve(bad.astype(np.int32), np.ones(13, dtype=np.int32), mode="same") > 0
+                    good_idx = np.flatnonzero(~bad_padded)
+                    if good_idx.size >= max(16, self.eeg_len // 4):
+                        # Linearly interpolate across transient blink/EMG spikes so FFT stays clean
+                        sig = sig.copy()
+                        sig[bad_padded] = np.interp(np.flatnonzero(bad_padded), good_idx, sig[good_idx])
+                        sig = sig - np.mean(sig)
+                    else:
+                        sig = np.clip(sig, med - 110.0, med + 110.0)
+                else:
+                    artifact_ratios.append(0.0)
             channel_sigs[ch] = sig
             spec = np.abs(np.fft.rfft(sig * self._hann)) ** 2
             psd = spec / (self.eeg_fs * np.sum(self._hann**2))
@@ -366,6 +396,7 @@ class SignalProcessor:
                 coh[f"{c1}-{c2}"] = round(min(1.0, max(0.0, corr)), 3)
         self._last_coherence = coh
         self._last_channel_bands = per_channel_rel
+        self._last_artifact_pct = round(float(np.mean(artifact_ratios)), 1) if artifact_ratios else 0.0
 
         # Frontal Alpha Asymmetry (AF8 - AF7, positive = right alpha > left alpha / approach valence)
         if "AF7" in per_channel_rel and "AF8" in per_channel_rel:
@@ -557,6 +588,7 @@ class SignalProcessor:
                 "heart_rate_bpm": ppg_metrics["heart_rate_bpm"],
                 "hrv_rmssd_ms": ppg_metrics["hrv_rmssd_ms"],
                 "hrv_coherence": ppg_metrics["hrv_coherence"],
+                "artifact_pct": self._last_artifact_pct,
                 "battery_pct": self._battery_pct,
             },
             "quality": self.compute_signal_quality(),

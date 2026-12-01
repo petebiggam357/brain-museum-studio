@@ -36,6 +36,9 @@
     btnSimJaw: document.getElementById("btn-sim-jaw"),
     selNotch: document.getElementById("sel-notch"),
     chkBandpass: document.getElementById("chk-bandpass"),
+    chkArtifact: document.getElementById("chk-artifact"),
+    updatePill: document.getElementById("update-pill"),
+    btnInstallDesktop: document.getElementById("btn-install-desktop"),
     eegCanvas: document.getElementById("eeg-canvas"),
     fftCanvas: document.getElementById("fft-canvas"),
     ppgCanvas: document.getElementById("ppg-canvas"),
@@ -634,6 +637,9 @@
   el.chkBandpass.addEventListener("change", () => {
     api("/api/filters", "POST", { bandpass: el.chkBandpass.checked });
   });
+  el.chkArtifact?.addEventListener("change", () => {
+    api("/api/filters", "POST", { artifact_rejection: el.chkArtifact.checked });
+  });
 
   el.btnMarker.addEventListener("click", async () => {
     const label = el.markerInput.value.trim() || "Marker";
@@ -1121,6 +1127,7 @@
       if (window.BrainMuseumExtras) window.BrainMuseumExtras.onFrame(frame);
       if (window.BrainMuseumPlus) window.BrainMuseumPlus.onFrame(frame);
       if (window.BrainMuseumInsights) window.BrainMuseumInsights.onFrame(frame);
+      if (window.BrainMuseumMatrix) window.BrainMuseumMatrix.onFrame(frame);
 
       // Update Neuro Lab telemetry
       if (frame.lab) {
@@ -1214,7 +1221,48 @@
     } catch (_) {}
     refreshRecordings();
     connectWS();
+
+    // Check Linux App Menu installer & latest GitHub release (best-effort, non-blocking)
+    try {
+      const sys = await api("/api/system/info");
+      if (sys.is_linux && !sys.desktop_installed && el.btnInstallDesktop) {
+        el.btnInstallDesktop.classList.remove("hidden");
+        el.btnInstallDesktop.addEventListener("click", async () => {
+          el.btnInstallDesktop.disabled = true;
+          try {
+            await api("/api/system/install-desktop", "POST");
+            el.btnInstallDesktop.textContent = "Added ✓";
+            setTimeout(() => el.btnInstallDesktop.classList.add("hidden"), 2500);
+          } catch (err) {
+            el.btnInstallDesktop.disabled = false;
+            alert(err.message);
+          }
+        });
+      }
+    } catch (_) {}
+
+    try {
+      const upd = await api("/api/system/check-update");
+      if (upd.update_available && el.updatePill) {
+        el.updatePill.textContent = `Update ${upd.latest}`;
+        if (upd.release_url) el.updatePill.href = upd.release_url;
+        el.updatePill.classList.remove("hidden");
+      }
+    } catch (_) {}
   }
+
+  // Expose lightweight bridge for Browser-Native Web Bluetooth static mode
+  window.BrainMuseumApp = {
+    pushWebBleSample(ch, samples) {
+      if (!eegBuf[ch] || !samples?.length) return;
+      eegBuf[ch].push(...samples);
+      if (eegBuf[ch].length > EEG_BUF_LEN) eegBuf[ch].splice(0, eegBuf[ch].length - EEG_BUF_LEN);
+    },
+    setConnectionStatus(label, online) {
+      el.dot.className = "dot" + (online ? " online" : "");
+      el.status.textContent = label || "Disconnected";
+    },
+  };
 
   init();
 })();

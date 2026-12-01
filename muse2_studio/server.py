@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import shutil
 import sys
+import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, Optional, Set
@@ -13,6 +16,8 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+from . import __version__
 
 from .bci import BCIEngine
 from .bridge import LSLBridge, OSCBridge
@@ -71,6 +76,7 @@ class SimEventRequest(BaseModel):
 class FilterConfigRequest(BaseModel):
     notch_hz: Optional[float] = None
     bandpass: Optional[bool] = None
+    artifact_rejection: Optional[bool] = None
     set_notch: bool = False
 
 
@@ -150,6 +156,16 @@ class AutoConnectRequest(BaseModel):
 
 class LSLToggleRequest(BaseModel):
     enabled: bool
+
+
+class MatrixNarrateRequest(BaseModel):
+    focus: float = 50.0
+    calm: float = 50.0
+    alpha: float = 25.0
+    theta: float = 20.0
+    language: str = "en"
+    use_ollama: bool = False
+    model: str = "llama3.2:1b"
 
 
 async def _broadcast_loop() -> None:
@@ -300,6 +316,7 @@ async def api_filters(req: FilterConfigRequest) -> Dict[str, Any]:
     return dsp.configure_filters(
         notch_hz=req.notch_hz,
         bandpass=req.bandpass,
+        artifact_rejection=req.artifact_rejection,
         set_notch=req.set_notch,
     )
 
@@ -496,6 +513,125 @@ async def api_profiles_calibrate(req: ProfileCalibrateRequest) -> Dict[str, Any]
     )
     _apply_active_profile()
     return st
+
+
+# --- System Info, Update Checker, Linux App Menu Installer & Optional Local Ollama Narrator ---
+@app.get("/api/system/info")
+async def api_system_info() -> Dict[str, Any]:
+    desktop_file = Path.home() / ".local" / "share" / "applications" / "brain-museum-studio.desktop"
+    return {
+        "version": __version__,
+        "platform": sys.platform,
+        "appimage": os.environ.get("APPIMAGE") or "",
+        "desktop_installed": desktop_file.is_file(),
+    }
+
+
+@app.post("/api/system/install-desktop")
+async def api_system_install_desktop() -> Dict[str, Any]:
+    if not sys.platform.startswith("linux"):
+        raise HTTPException(status_code=400, detail="Desktop shortcut installer is for Linux")
+    exec_target = os.environ.get("APPIMAGE") or str(DATA_ROOT / "run.sh")
+    apps_dir = Path.home() / ".local" / "share" / "applications"
+    icons_dir = Path.home() / ".local" / "share" / "icons" / "hicolor" / "256x256" / "apps"
+    apps_dir.mkdir(parents=True, exist_ok=True)
+    icons_dir.mkdir(parents=True, exist_ok=True)
+
+    icon_src = STATIC_DIR / "icon.png"
+    icon_dst = icons_dir / "brain-museum-studio.png"
+    if icon_src.is_file():
+        shutil.copy2(icon_src, icon_dst)
+
+    desktop_entry = (
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Brain Museum Studio\n"
+        "Comment=Muse 2 / Muse S EEG Studio, 3D Brain, Neuro Lab, Games & Meditation\n"
+        f'Exec="{exec_target}"\n'
+        f"Icon={icon_dst}\n"
+        "Categories=Science;Education;Utility;\n"
+        "Terminal=false\n"
+        "StartupNotify=true\n"
+    )
+    desktop_path = apps_dir / "brain-museum-studio.desktop"
+    desktop_path.write_text(desktop_entry, encoding="utf-8")
+    desktop_path.chmod(0o755)
+    return {"ok": True, "path": str(desktop_path), "exec": exec_target}
+
+
+@app.get("/api/system/check-update")
+async def api_system_check_update() -> Dict[str, Any]:
+    url = "https://api.github.com/repos/petebiggam357/brain-museum-studio/releases?per_page=1"
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": f"BrainMuseumStudio/{__version__}"})
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            items = json.loads(resp.read().decode("utf-8"))
+        if items:
+            latest_tag = str(items[0].get("tag_name", ""))
+            latest_clean = latest_tag.lstrip("v")
+            return {
+                "current": __version__,
+                "latest_tag": latest_tag,
+                "update_available": bool(latest_clean and latest_clean != __version__),
+                "release_url": items[0].get("html_url", "https://github.com/petebiggam357/brain-museum-studio/releases"),
+            }
+    except Exception:
+        pass
+    return {"current": __version__, "latest_tag": "", "update_available": False, "release_url": ""}
+
+
+_MATRIX_FALLBACK_CUES: Dict[str, list[str]] = {
+    "en": [
+        "Slow your breath — watch the falling code settle into stillness.",
+        "Notice the quiet space between thoughts as Alpha waves rise.",
+        "Steady attention sharpens the signal; release tension in your jaw.",
+        "Relax into the rhythm — clarity comes without forcing.",
+    ],
+    "es": [
+        "Respira lento — observa cómo el código se aquieta en calma.",
+        "Siente el espacio silencioso entre pensamientos al subir tu ritmo Alfa.",
+        "Atención serena aclara la señal; relaja la mandíbula y los hombros.",
+        "Fluye con el ritmo — la claridad llega sin esfuerzo.",
+    ],
+    "ja": [
+        "ゆっくり呼吸して、流れるコードの静けさを感じましょう。",
+        "アルファ波が高まるにつれ、思考の合間の静寂に気づきます。",
+        "肩と顎の力を抜き、穏やかな集中を保ちましょう。",
+        "力まずにリズムへ委ねると、意識が澄み渡ります。",
+    ],
+}
+
+
+@app.post("/api/matrix/narrate")
+async def api_matrix_narrate(req: MatrixNarrateRequest) -> Dict[str, Any]:
+    lang = req.language if req.language in _MATRIX_FALLBACK_CUES else "en"
+    if req.use_ollama:
+        lang_name = {"en": "English", "es": "Spanish", "ja": "Japanese"}[lang]
+        prompt = (
+            f"You are a calm sci-fi mindfulness coach in a Matrix-themed neurofeedback visualizer. "
+            f"User EEG telemetry: Focus={req.focus:.0f}/100, Calm={req.calm:.0f}/100, "
+            f"Alpha={req.alpha:.0f}%, Theta={req.theta:.0f}%. "
+            f"Write ONE short, grounded, encouraging mindfulness cue (max 16 words) in {lang_name}."
+        )
+        try:
+            body = json.dumps({"model": req.model, "prompt": prompt, "stream": False}).encode("utf-8")
+            http_req = urllib.request.Request(
+                "http://127.0.0.1:11434/api/generate",
+                data=body,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(http_req, timeout=3.0) as resp:
+                out = json.loads(resp.read().decode("utf-8"))
+            text = str(out.get("response", "")).strip().splitlines()[0][:140]
+            if text:
+                return {"source": f"ollama:{req.model}", "cue": text, "language": lang}
+        except Exception:
+            pass
+
+    pool = _MATRIX_FALLBACK_CUES[lang]
+    idx = int((req.focus + req.calm) / 15) % len(pool)
+    return {"source": "built-in", "cue": pool[idx], "language": lang}
 
 
 # --- WebSocket ---

@@ -2,6 +2,15 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.1-beta` — Artifact Rejection, Matrix Neurofeedback, Live Web BLE & Desktop Polish ✨
+
+### New
+- **Real-Time Blink & Muscle Artifact Rejection (`dsp.py`, `app.js`):** New **Artifact Gate** toggle in the Monitor soft-clamps transient `>130 µV` blink/jaw EMG spikes before FFT band-power calculation so Focus/Calm rings stay rock-steady while preserving raw gesture detection.
+- **Matrix Neurofeedback Mode (`matrix.js`, `server.py`):** Fullscreen reactive digital rain in the Meditation tab with 3 protocols (**Stillness Bullet-Time**, **ML State Shift**, **Focus Lock**), 4 glyph sets (`Katakana`, `Español`, `Binary`, `Math`), Double-Blink/Jaw glyph shifting, and optional local **Ollama** narrator (`POST /api/matrix/narrate`) with built-in EN/ES/JA fallback cues.
+- **Browser-Native Web Bluetooth Direct EEG Streaming & GitHub Pages Demo (`web_ble.js`, `pages.yml`):** Stream live 4-channel Muse 2/S EEG directly in Chrome/Brave/Edge/Android via Web Bluetooth without a local Python backend, plus automated GitHub Pages deployment.
+- **In-App Update Checker & 1-Click Linux App Menu Installer (`server.py`, `app.js`):** Automatically checks GitHub Releases (`/api/system/check-update`) and offers a 1-click **Add to Menu** button on Linux (`/api/system/install-desktop`) to install the desktop launcher + icon.
+- **End-to-End API & Artifact DSP Tests (`tests/test_api_e2e.py`):** Expanded automated test suite to 13 passing tests covering blink artifact gating and FastAPI endpoints.
+
 ## `v0.1.0-beta` — First Beta Release 🚀
 
 **Brain Museum Studio graduates from Alpha (`0.0.x-alpha`) to Beta (`v0.1.0-beta`)!**

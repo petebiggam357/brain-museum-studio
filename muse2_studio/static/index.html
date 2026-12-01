@@ -24,6 +24,7 @@
           <span class="dot" id="conn-dot"></span>
           <span id="conn-status">Disconnected</span>
           <span class="ml-pill hidden" id="ml-live-pill">State: --</span>
+          <a id="update-pill" class="pill-chip on hidden" href="https://github.com/petebiggam357/brain-museum-studio/releases" target="_blank" rel="noopener" style="text-decoration:none" title="A newer version of Brain Museum Studio is available">Update Available</a>
           <button id="btn-emergency-stop" class="btn danger small hidden" title="Immediately disarm OS Mouse &amp; Keyboard (or press Esc)">STOP OS (Esc)</button>
         </div>
       </div>
@@ -86,6 +87,7 @@
       </select>
       <button id="btn-connect-ble" class="btn primary" disabled>Connect</button>
       <button id="btn-web-ble" class="btn tonal small hidden" title="Pair Muse via Browser Web Bluetooth">Web BLE</button>
+      <button id="btn-install-desktop" class="btn tonal small hidden" title="Add Brain Museum Studio to your Linux Applications Menu">Add to Menu</button>
       <button id="btn-sim" class="btn tonal accent-text">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         <span>Sim</span>
@@ -139,6 +141,10 @@
             <label class="toggle-pill">
               <input type="checkbox" id="chk-bandpass" checked />
               <span>1–45 Hz</span>
+            </label>
+            <label class="toggle-pill" title="Soft-clamp blink and jaw EMG spikes (&gt;130 µV) before FFT band-power calculation">
+              <input type="checkbox" id="chk-artifact" checked />
+              <span>Artifact Gate</span>
             </label>
             <!-- Clean Horseshoe Sensor Fit Indicator -->
             <div class="horseshoe" id="horseshoe" title="Muse 2 Electrode Contact Quality">
@@ -764,6 +770,58 @@
         </div>
       </section>
 
+      <!-- Matrix Neurofeedback Mode (Fullscreen Digital Rain) -->
+      <section class="card span-3">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Reactive Sci-Fi Neurofeedback · Double-Blink or Jaw to Shift Glyphs</span>
+            <h2>Matrix Neurofeedback Mode</h2>
+          </div>
+          <div class="controls">
+            <div class="filter-pill">
+              <span class="muted">Protocol</span>
+              <select id="sel-matrix-protocol" class="ghost-sel">
+                <option value="stillness" selected>Stillness Bullet-Time</option>
+                <option value="ml_shift">ML State Shift</option>
+                <option value="focus_lock">Focus Lock</option>
+              </select>
+            </div>
+            <div class="filter-pill">
+              <span class="muted">Glyphs</span>
+              <select id="sel-matrix-glyphs" class="ghost-sel">
+                <option value="katakana" selected>Katakana</option>
+                <option value="spanish">Español</option>
+                <option value="binary">Binary</option>
+                <option value="math">Math</option>
+              </select>
+            </div>
+            <div class="filter-pill">
+              <span class="muted">Cue Lang</span>
+              <select id="sel-matrix-lang" class="ghost-sel">
+                <option value="en" selected>EN</option>
+                <option value="es">ES</option>
+                <option value="ja">JA</option>
+              </select>
+            </div>
+            <label class="toggle-pill" title="Use optional local Ollama (127.0.0.1:11434) for adaptive mindfulness cues">
+              <input type="checkbox" id="chk-matrix-ollama" />
+              <span>Local Ollama</span>
+            </label>
+            <button id="btn-matrix-fullscreen" class="btn primary small">Fullscreen</button>
+          </div>
+        </div>
+        <div class="med-stage" id="matrix-stage" style="height:300px;background:#020604">
+          <canvas id="matrix-canvas"></canvas>
+          <div class="med-hud-top">
+            <span class="med-glass-pill mono" id="matrix-hud-top">FOCUS -- · CALM -- · ALPHA --%</span>
+            <button id="btn-matrix-exit-full" class="btn tonal small hidden">Exit Fullscreen</button>
+          </div>
+          <div class="med-hud-bottom">
+            <div class="med-cue-text" id="matrix-hud-cue" style="color:#4ade80">Breathe into stillness — watch the code slow down.</div>
+          </div>
+        </div>
+      </section>
+
       <!-- Post-Session Reflection & Enlightenment Journal -->
       <section class="card span-3 hidden" id="med-summary-card">
         <div class="card-header">
@@ -1203,6 +1261,8 @@
   <script src="/static/brain3d.js"></script>
   <script src="/static/studio_extras.js"></script>
   <script src="/static/studio_plus.js"></script>
+  <script src="/static/web_ble.js"></script>
+  <script src="/static/matrix.js"></script>
   <script src="/static/insights.js"></script>
 </body>
 </html>

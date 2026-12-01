@@ -165,17 +165,30 @@
     }
   }
 
-  // --- 4. Browser-Native Web Bluetooth Quick-Pair (Chrome/Brave/Android) ---
-  if (ui.btnWebBle && navigator.bluetooth) {
+  // --- 4. Browser-Native Web Bluetooth Live Streaming (Chrome/Brave/Edge/Android) ---
+  let webBleActive = false;
+  if (ui.btnWebBle && navigator.bluetooth && window.BrainMuseumWebBLE) {
     ui.btnWebBle.classList.remove("hidden");
     ui.btnWebBle.addEventListener("click", async () => {
+      if (webBleActive) {
+        window.BrainMuseumWebBLE.disconnect();
+        webBleActive = false;
+        ui.btnWebBle.textContent = "Web BLE";
+        ui.btnWebBle.className = "btn tonal small";
+        window.BrainMuseumApp?.setConnectionStatus("Disconnected", false);
+        return;
+      }
       try {
-        const device = await navigator.bluetooth.requestDevice({
-          filters: [{ services: [0xfe8d] }],
-          optionalServices: [0xfe8d],
+        ui.btnWebBle.textContent = "Pairing...";
+        const name = await window.BrainMuseumWebBLE.connect((ch, samples) => {
+          window.BrainMuseumApp?.pushWebBleSample(ch, samples);
         });
-        alert(`Web Bluetooth paired with ${device.name || "Muse"}! For full 256 Hz DSP & recording on desktop, use Scan → Connect.`);
+        webBleActive = true;
+        ui.btnWebBle.textContent = "Web BLE ✓";
+        ui.btnWebBle.className = "btn good small";
+        window.BrainMuseumApp?.setConnectionStatus(`${name} (Web BLE)`, true);
       } catch (e) {
+        ui.btnWebBle.textContent = "Web BLE";
         if (e.name !== "NotFoundError") alert(`Web Bluetooth: ${e.message}`);
       }
     });

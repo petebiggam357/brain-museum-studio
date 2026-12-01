@@ -3,17 +3,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.0--beta-0a84ff?style=for-the-badge" alt="Release v0.1.0-beta"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.1--beta-0a84ff?style=for-the-badge" alt="Release v0.1.1-beta"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Linux%20AppImage%20%7C%20macOS%20%7C%20Windows-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
   <a href="#hardware-compatibility"><img src="https://img.shields.io/badge/hardware-Muse%202%20%7C%20Muse%20S%20%7C%20Muse%202016-bf5af2?style=for-the-badge" alt="Hardware"/></a>
-  <a href="#testing"><img src="https://img.shields.io/badge/pytest-11%20passed-30d158?style=for-the-badge" alt="Tests"/></a>
+  <a href="#testing"><img src="https://img.shields.io/badge/pytest-13%20passed-30d158?style=for-the-badge" alt="Tests"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30d158?style=for-the-badge" alt="MIT License"/></a>
 </p>
 
 <p align="center">
   <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — direct Bluetooth LE with zero proprietary SDK wrapper.</strong><br/>
-  256 Hz EEG &amp; PPG HRV • 3D Interactive Brain • Neuro Lab • 6 Mind-Controlled Games • Binaural Zen Sanctuary • Neuro-Synth + MIDI • OSC / LSL • Personal ML
+  256 Hz EEG &amp; PPG HRV • Artifact Gate • 3D Brain • Neuro Lab • 6 Mind Games • Binaural Zen &amp; Matrix Mode • Neuro-Synth + MIDI • Web BLE • OSC / LSL • Personal ML
 </p>
 
 ---
@@ -50,7 +50,8 @@ flowchart LR
 
 ### 1. Live Monitor & Session Recorder
 - **Retina-Crisp 4-Channel EEG Oscilloscope:** `TP9`, `AF7`, `AF8`, and `TP10` at 256 Hz with live per-channel **RMS (µV)** and a 4-node **Electrode Fit** indicator.
-- **Pure-NumPy Stateful IIR Filters:** Toggleable **Notch Filter** (`60 Hz` US / `50 Hz` EU / `Off`) and **1–45 Hz Bandpass Filter**.
+- **Pure-NumPy Stateful IIR Filters & Artifact Gate:** Toggleable **Notch Filter** (`60 Hz` US / `50 Hz` EU / `Off`), **1–45 Hz Bandpass Filter**, and real-time **Artifact Gate** (soft-clamps transient `>130 µV` blink/jaw EMG spikes before FFT band-power computation while preserving gesture detection).
+- **Zero-Install Browser Web Bluetooth & Desktop Polish:** Connect directly from Chrome/Brave/Edge/Android via **Web BLE** (`web_ble.js`), get subtle **In-App Update** alerts, and use the 1-click **Add to Menu** installer on Linux.
 - **Cognitive Rings & Spectrum:** Activity rings for **Focus** and **Calm**, relative band power bars (**Delta, Theta, Alpha, Beta, Gamma**), and a live **1–45 Hz FFT Power Spectrum**.
 - **Optical PPG, Heart Rate & True HRV:** 64 Hz infrared pulse wave with live **BPM**, **HRV (RMSSD ms)**, and **Heart Coherence (%)**, plus 3-axis accelerometer and battery %.
 - **Session Recorder & `▶ Replay`:** Records aligned 4-channel EEG `.csv` files + `.json` summaries (with custom markers) to `recordings/`, with 1-click **`▶ Replay`** right back through the live Monitor and 3D Brain.
@@ -81,6 +82,7 @@ All six games feature upgraded neon/parallax HiDPI graphics, floating score popu
 - **Multi-Stage Binaural Frequency Journeys:** Smoothly ramps stereo Left/Right ear frequencies across your session (*Gateway to Stillness* `12→5.5→10 Hz`, *Non-Dual Insight* `10→4.5→40→10 Hz`, *Deep Sleep Descent* `10→6→2 Hz`), plus 5 static states (**Delta `2.5 Hz`**, **Theta `6.0 Hz`**, **Schumann `7.83 Hz`**, **Alpha `10.0 Hz`**, **Gamma `40.0 Hz`**) and **Custom Solfeggio Carrier (`110–432 Hz`) & Beat (`1–42 Hz`)** sliders.
 - **Muse-Style Biofeedback Weather & Stillness Chimes:** Ocean/wind softens as your Calm rises, singing-bowl resonance warms, and crystalline stereo chimes blossom during Deep Stillness streaks.
 - **6 Fullscreen Animated Zen Scenes:** *Aurora Cosmos*, *Kyoto Moon Pond*, *Breathing Mandala*, *Temple Lanterns*, *Cosmic Flower of Life*, and *Misty Mountain Dawn*, with **Coherent 5.5s / Box / 4-7-8** breath pacing, interval bells, guided cues, and a local **Meditation Journal**.
+- **Matrix Neurofeedback Mode (Fullscreen Digital Rain):** Reactive sci-fi neurofeedback trainer with 3 protocols (**Stillness Bullet-Time**, **ML State Shift**, **Focus Lock**), 4 glyph sets (`Katakana`, `Español`, `Binary`, `Math`), Double-Blink/Jaw glyph cycling, and optional local **Ollama** adaptive mindfulness cues (with built-in EN/ES/JA fallbacks).
 
 ### 6. Studio+ *(Neuro-Synth, MIDI, Smart Home, Co-Meditation & Reports)*
 - **Neuro-Synth (Brain-to-Music + Web MIDI Out):** Generative Web Audio synth across 5 scales (including *432 Hz Zen*) + **Web MIDI Out** (Notes, `CC#74` Alpha, `CC#1` Focus) for Ableton, Bitwig, Ardour, or hardware synths.
@@ -197,9 +199,12 @@ brain-museum-studio/
 │       ├── meditation.js         # Zen Sanctuary, Binaural Journeys & Journal
 │       ├── studio_extras.js      # Calibration Wizard, Profiles & Neuro-Pomodoro
 │       ├── studio_plus.js        # Neuro-Synth + MIDI, Smart Home, Co-Meditation
+│       ├── web_ble.js            # Browser-native Web Bluetooth Muse 2/S EEG driver
+│       ├── matrix.js             # Fullscreen Matrix Neurofeedback Mode
 │       └── insights.js           # Report Card PNG, Stillness Trends, LSL & Web BLE
 ├── tests/
-│   └── test_protocol_and_dsp.py  # 11 automated unit tests
+│   ├── test_protocol_and_dsp.py  # 11 protocol, DSP, HRV, ML, BCI & Lab unit tests
+│   └── test_api_e2e.py           # Artifact rejection & FastAPI E2E tests (13 total)
 ├── CHANGELOG.md
 ├── LICENSE                       # MIT License
 ├── pyproject.toml
