@@ -559,6 +559,16 @@ async def api_system_install_desktop() -> Dict[str, Any]:
     return {"ok": True, "path": str(desktop_path), "exec": exec_target}
 
 
+def _ver_tuple(v: str) -> tuple[int, ...]:
+    nums = []
+    for part in v.lstrip("v").split("-")[0].split("."):
+        try:
+            nums.append(int(part))
+        except ValueError:
+            nums.append(0)
+    return tuple(nums)
+
+
 @app.get("/api/system/check-update")
 async def api_system_check_update() -> Dict[str, Any]:
     url = "https://api.github.com/repos/petebiggam357/brain-museum-studio/releases?per_page=1"
@@ -569,10 +579,11 @@ async def api_system_check_update() -> Dict[str, Any]:
         if items:
             latest_tag = str(items[0].get("tag_name", ""))
             latest_clean = latest_tag.lstrip("v")
+            is_newer = bool(latest_clean) and (_ver_tuple(latest_clean) > _ver_tuple(__version__))
             return {
                 "current": __version__,
                 "latest_tag": latest_tag,
-                "update_available": bool(latest_clean and latest_clean != __version__),
+                "update_available": is_newer,
                 "release_url": items[0].get("html_url", "https://github.com/petebiggam357/brain-museum-studio/releases"),
             }
     except Exception:

@@ -1243,8 +1243,8 @@
 
     try {
       const upd = await api("/api/system/check-update");
-      if (upd.update_available && el.updatePill) {
-        el.updatePill.textContent = `Update ${upd.latest}`;
+      if (upd.update_available && upd.latest_tag && el.updatePill) {
+        el.updatePill.textContent = `Update ${upd.latest_tag}`;
         if (upd.release_url) el.updatePill.href = upd.release_url;
         el.updatePill.classList.remove("hidden");
       }

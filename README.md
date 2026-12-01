@@ -4,9 +4,9 @@
 
 <p align="center">
   <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.1--beta-0a84ff?style=for-the-badge" alt="Release v0.1.1-beta"/></a>
+  <a href="https://petebiggam357.github.io/brain-museum-studio/"><img src="https://img.shields.io/badge/demo-Web%20BLE%20Live-bf5af2?style=for-the-badge" alt="Live Web BLE Demo"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Linux%20AppImage%20%7C%20macOS%20%7C%20Windows-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
-  <a href="#hardware-compatibility"><img src="https://img.shields.io/badge/hardware-Muse%202%20%7C%20Muse%20S%20%7C%20Muse%202016-bf5af2?style=for-the-badge" alt="Hardware"/></a>
   <a href="#testing"><img src="https://img.shields.io/badge/pytest-13%20passed-30d158?style=for-the-badge" alt="Tests"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30d158?style=for-the-badge" alt="MIT License"/></a>
 </p>
@@ -16,84 +16,46 @@
   256 Hz EEG &amp; PPG HRV • Artifact Gate • 3D Brain • Neuro Lab • 6 Mind Games • Binaural Zen &amp; Matrix Mode • Neuro-Synth + MIDI • Web BLE • OSC / LSL • Personal ML
 </p>
 
----
-
-## ✨ Why Brain Museum Studio?
-
-Official Muse desktop SDK binaries only target Windows, macOS, iOS, and Android. **Brain Museum Studio** connects directly to **Muse 2**, **Muse S**, and **Muse 2016** headbands over native Bluetooth LE (`bleak` / BlueZ on Linux, CoreBluetooth on macOS, WinRT on Windows), runs a **pure-NumPy real-time DSP pipeline** (zero heavy SciPy boot overhead), and launches in its own **self-contained native desktop window** (`pywebview` + `PyQt6-WebEngine` / `WKWebView` / `WebView2`).
-
-- **Zero-Friction Native Linux Support:** Connects natively on Ubuntu & Pop!_OS (including COSMIC Wayland), plus macOS & Windows.
-- **Built-In Realistic Simulator & CSV Replay:** Explore every module, test BCI rules, train ML models, replay past sessions, or play all 6 games even without wearing a headset.
-- **Safety-First Automation:** OS mouse, OS typing, Smart Home webhooks, and BCI triggers default to **SAFE (Dry-Run)** with an instant **`STOP OS (Esc)`** kill switch.
-
----
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart LR
-    M["Muse 2 / Muse S / 2016 (BLE)"] -->|256Hz EEG · 64Hz PPG · 52Hz IMU| DEV["MuseDeviceManager"]
-    SIM["Simulator & CSV Replay"] -->|Synthetic or Recorded Streams| DEV
-    DEV --> DSP["SignalProcessor (Pure-NumPy Biquad Notch + Bandpass + FFT + HRV + Coherence)"]
-    DSP --> LAB["Neuro Lab (Calibration · Hybrid Cursor · Speller)"]
-    DSP --> ML["Personal ML (24-Feature Gaussian Classifier)"]
-    DSP --> BCI["BCI Trigger Engine (Safe/Armed)"]
-    DSP --> REC["Session Recorder (CSV + JSON)"]
-    DSP --> BRIDGE["OSC 1.0 UDP & Optional LSL Bridge"]
-    LAB & ML & BCI --> WS["FastAPI + 20 FPS WebSocket Server"]
-    WS --> UI["Native Desktop / HiDPI Web Studio (Monitor · 3D Brain · Neuro Lab · Games · Meditation · BCI · OSC · ML · Studio+)"]
-```
+<p align="center">
+  <a href="#-live-screenshots">Screenshots</a> •
+  <a href="#-how-brain-museum-studio-compares">Comparison</a> •
+  <a href="#-download-standalone-app-no-python-needed">Download</a> •
+  <a href="#-quick-start-from-source">Quick Start</a> •
+  <a href="#-studio-modules-at-a-glance">Modules</a> •
+  <a href="#-osc-lsl--hardware-compatibility">OSC &amp; Hardware</a> •
+  <a href="#-troubleshooting--faq">FAQ</a> •
+  <a href="#-road-to-v100">Roadmap</a>
+</p>
 
 ---
 
-## 🎛️ Studio Modules
+## 📸 Live Screenshots
 
-### 1. Live Monitor & Session Recorder
-- **Retina-Crisp 4-Channel EEG Oscilloscope:** `TP9`, `AF7`, `AF8`, and `TP10` at 256 Hz with live per-channel **RMS (µV)** and a 4-node **Electrode Fit** indicator.
-- **Pure-NumPy Stateful IIR Filters & Artifact Gate:** Toggleable **Notch Filter** (`60 Hz` US / `50 Hz` EU / `Off`), **1–45 Hz Bandpass Filter**, and real-time **Artifact Gate** (soft-clamps transient `>130 µV` blink/jaw EMG spikes before FFT band-power computation while preserving gesture detection).
-- **Zero-Install Browser Web Bluetooth & Desktop Polish:** Connect directly from Chrome/Brave/Edge/Android via **Web BLE** (`web_ble.js`), get subtle **In-App Update** alerts, and use the 1-click **Add to Menu** installer on Linux.
-- **Cognitive Rings & Spectrum:** Activity rings for **Focus** and **Calm**, relative band power bars (**Delta, Theta, Alpha, Beta, Gamma**), and a live **1–45 Hz FFT Power Spectrum**.
-- **Optical PPG, Heart Rate & True HRV:** 64 Hz infrared pulse wave with live **BPM**, **HRV (RMSSD ms)**, and **Heart Coherence (%)**, plus 3-axis accelerometer and battery %.
-- **Session Recorder & `▶ Replay`:** Records aligned 4-channel EEG `.csv` files + `.json` summaries (with custom markers) to `recordings/`, with 1-click **`▶ Replay`** right back through the live Monitor and 3D Brain.
+> Every module works **out of the box** with a real **Muse 2 / Muse S / Muse 2016** headband *or* the built-in **Simulator & CSV Replay** engine.
 
-### 2. 3D Interactive Brain & Deep Work
-- **360° Drag-to-Rotate Holographic Cortex:** Dual-hemisphere anatomical brain + cerebellum (100% offline, 60 FPS) showing live regional firing (`AF7`, `AF8`, `TP9`, `TP10`) by frequency band.
-- **Live Neural Coherence Arcs:** Animated 3D curved fiber arcs pulsing between brain regions as cross-channel coherence rises.
-- **Frontal Alpha Asymmetry (`AF8 − AF7`)** balance meter + **Scrolling Spectrogram Waterfall Heatmap** (`1–45 Hz`).
-- **Neuro-Pomodoro Deep Work Sprint Timer:** 15 / 25 / 45-minute focus sprints with a live EEG Deep Work Score.
+| Live Monitor (256 Hz EEG · Artifact Gate · FFT · PPG HRV) | 3D Interactive Brain (Coherence Arcs · Spectrogram) |
+| :---: | :---: |
+| ![Live Monitor](docs/screenshots/monitor.png) | ![3D Interactive Brain](docs/screenshots/brain3d.png) |
+| **Brain Museum Arcade (6 Playable Mind-Controlled Games)** | **Matrix Neurofeedback Mode (Fullscreen · Optional Local Ollama)** |
+| ![Brain Museum Arcade](docs/screenshots/games.png) | ![Matrix Neurofeedback Mode](docs/screenshots/matrix.png) |
 
-### 3. Neuro Lab *(Calibration, Hybrid Mind Cursor & Virtual Keyboard)*
-- **4-Step Guided Calibration Wizard & Multi-User Profiles:** Switch or create profiles in the top bar (stored in `config/profiles.json`) and calibrate Fit → 8s Calm → 8s Focus → Head Center.
-- **Neural Levitation Arena:** Lift a glowing orb above your personal Focus threshold with optional harmonic Web Audio chimes and streak tracking.
-- **Hybrid Mind Cursor:** Steer smoothly with Muse 2’s **3-axis Gyroscope** (with **Focus Clutch**, **Invert Y**, **8°/s anti-drift deadzone**, and live Clutch/Gyro/Last-Action cockpit telemetry), click via **Double Blink**, **Jaw Clench**, or **Focus Dwell**, and optionally arm real **OS Mouse** control (`ydotool` / `xdotool`) with **`STOP OS (Esc)`**.
-- **Brainwave Virtual Keyboard:** Clinical-style **Row-Column BCI Speller** (`QWERTY` + `SPACE`, `⌫`, `CLEAR`, `SPEAK`) with rising-edge Focus Surge, Double Blink, or Jaw Clench triggers and opt-in **OS Typing**.
+---
 
-### 4. Brain Museum Arcade — 6 Playable Mind-Controlled Games (+ Web Audio SFX)
-All six games feature upgraded neon/parallax HiDPI graphics, floating score popups, Web Audio SFX / pentatonic soundscapes, and keyboard fallbacks:
+## ⚡ How Brain Museum Studio Compares
 
-1. **Neuro Runner: Cortex Kingdom** — Mario-style side-scroller starring **Musey** (Blink/Jaw jump, Focus Neural Glide & 2× Orb Magnet, stomp Noise Glitches, grab Alpha Stars).
-2. **Alpha Zen Garden** — Twilight koi pond with swimming koi fish, blooming lotuses, fireflies, water ripples, and generative pentatonic chimes driven by **Calm (Alpha)**.
-3. **Blink Breakout** — Head-Gyro/Tilt neon paddle arcade (1-click **Center Head** calibration + **Steer** slider), Blink/Jaw **Twin Lasers**, comet ball trail, and Focus **Wide Paddle + Piercing Ball**.
-4. **Focus Flight** — Aurora Canyon origami glider; raise **Focus** to climb, relax to glide, and Blink/Space to flap through crystal pillars & golden Flow Rings.
-5. **Synapse Invaders** — Head-Gyro/Tilt space defender; Blink/Jaw fires Plasma Bolts and Focus Zone unlocks **Twin Hyper-Beam**.
-6. **Theta Memory Pulse** — 4-quadrant glowing **Cortex Ring** Simon sequence trainer with pentatonic audio and **2× Calm Bonus**.
+Official Muse desktop SDK binaries only target Windows, macOS, iOS, and Android. **Brain Museum Studio** speaks raw Bluetooth LE directly (`bleak` / BlueZ on Linux, CoreBluetooth on macOS, WinRT on Windows, and browser-native Web Bluetooth) with a **pure-NumPy real-time DSP pipeline** and its own **self-contained native desktop window**.
 
-### 5. Zen Meditation Sanctuary *(Stereo Binaural Beats + Fullscreen)*
-- **Multi-Stage Binaural Frequency Journeys:** Smoothly ramps stereo Left/Right ear frequencies across your session (*Gateway to Stillness* `12→5.5→10 Hz`, *Non-Dual Insight* `10→4.5→40→10 Hz`, *Deep Sleep Descent* `10→6→2 Hz`), plus 5 static states (**Delta `2.5 Hz`**, **Theta `6.0 Hz`**, **Schumann `7.83 Hz`**, **Alpha `10.0 Hz`**, **Gamma `40.0 Hz`**) and **Custom Solfeggio Carrier (`110–432 Hz`) & Beat (`1–42 Hz`)** sliders.
-- **Muse-Style Biofeedback Weather & Stillness Chimes:** Ocean/wind softens as your Calm rises, singing-bowl resonance warms, and crystalline stereo chimes blossom during Deep Stillness streaks.
-- **6 Fullscreen Animated Zen Scenes:** *Aurora Cosmos*, *Kyoto Moon Pond*, *Breathing Mandala*, *Temple Lanterns*, *Cosmic Flower of Life*, and *Misty Mountain Dawn*, with **Coherent 5.5s / Box / 4-7-8** breath pacing, interval bells, guided cues, and a local **Meditation Journal**.
-- **Matrix Neurofeedback Mode (Fullscreen Digital Rain):** Reactive sci-fi neurofeedback trainer with 3 protocols (**Stillness Bullet-Time**, **ML State Shift**, **Focus Lock**), 4 glyph sets (`Katakana`, `Español`, `Binary`, `Math`), Double-Blink/Jaw glyph cycling, and optional local **Ollama** adaptive mindfulness cues (with built-in EN/ES/JA fallbacks).
-
-### 6. Studio+ *(Neuro-Synth, MIDI, Smart Home, Co-Meditation & Reports)*
-- **Neuro-Synth (Brain-to-Music + Web MIDI Out):** Generative Web Audio synth across 5 scales (including *432 Hz Zen*) + **Web MIDI Out** (Notes, `CC#74` Alpha, `CC#1` Focus) for Ableton, Bitwig, Ardour, or hardware synths.
-- **Smart Home Ambient Bridge:** Safe/Armed Home Assistant / Philips Hue webhooks triggered by sustained Deep Calm or Deep Focus.
-- **2-Headband Co-Meditation Synchrony & Focus Tug-of-War:** Link a partner’s Brain Museum Studio over local Wi-Fi WebSocket (or Demo Partner) for live **Brain-to-Brain Synchrony %** and a 2-player **Focus Tug-of-War**.
-- **Shareable Brain Session Report Card PNG & Trends:** 1-click export of a 1200×630 Obsidian report card PNG + multi-session Stillness trend chart.
-
-### 7. BCI Controls, OSC / LSL Bridge & Personal ML Lab
-- **BCI Trigger Rules:** Map `double_blink`, `blink`, `jaw_clench`, `head_tilt_left`, and `head_tilt_right` to **OSC**, **HTTP Webhooks**, **Linux Media (`playerctl`)**, or **Keystrokes (`xdotool`)**.
-- **OSC 1.0 UDP Bridge & Optional LSL Outlet:** Zero-dependency UDP OSC (`127.0.0.1:5000`) for MuseLab, TouchDesigner, Ableton, Unity, and Godot, plus an optional **Lab Streaming Layer (`BrainMuseumEEG`)** outlet (`pip install pylsl`) for LabRecorder / MNE-Python.
-- **Personal ML Lab:** 1-click state presets (`Relaxed`, `Deep Focus`, `Eyes Closed`, `Meditation`), 24-feature EEG Gaussian classifier with Leave-One-Out accuracy, and live state inference in the header & OSC.
+| Capability | Brain Museum Studio | Official Muse App | Mind Monitor | BlueMuse / Petal |
+| :--- | :---: | :---: | :---: | :---: |
+| **Native Linux Desktop (Ubuntu / Pop!_OS / Wayland)** | ✅ Native AppImage | ❌ Mobile only | ❌ Mobile only | ⚠️ Partial / Paid |
+| **100% Free & Open Source (MIT)** | ✅ | ❌ | ❌ Paid app | ⚠️ Mixed |
+| **Direct BLE (No Proprietary SDK Wrapper)** | ✅ | ❌ | ❌ | ✅ |
+| **Zero-Install Browser Web BLE Demo** | ✅ | ❌ | ❌ | ❌ |
+| **Pure-NumPy DSP + Real-Time Blink Artifact Gate** | ✅ | — | ✅ | ❌ |
+| **3D Brain + 6 Mind Games + Binaural & Matrix Mode** | ✅ | ⚠️ Audio only | ❌ | ❌ |
+| **Hybrid Mind Cursor, BCI Speller & Safe/Armed Triggers** | ✅ (`Esc` kill switch) | ❌ | ❌ | ❌ |
+| **OSC 1.0 UDP + Optional LSL + Web MIDI Out** | ✅ All 3 | ❌ | ⚠️ OSC only | ⚠️ LSL / OSC |
+| **Built-In Simulator & CSV Session Replay** | ✅ | ❌ | ❌ | ❌ |
 
 ---
 
@@ -108,6 +70,64 @@ Grab the latest pre-built native desktop app from [**GitHub Releases**](https://
 | **macOS (Apple Silicon)** | `brain-museum-studio-macos-arm64.tar.gz` | Extract & open `brain-museum-studio.app` |
 | **Windows (x64)** | `brain-museum-studio-windows-x64.zip` | Extract & run `brain-museum-studio.exe` |
 | **Python Package** | `.whl` / `.tar.gz` | `pip install brain_museum_studio-*.whl` |
+| **Browser (No Install)** | [**GitHub Pages Web BLE Demo**](https://petebiggam357.github.io/brain-museum-studio/) | Open in Chrome / Brave / Edge / Android → click **Web BLE** |
+
+> 💡 **Linux Desktop Integration:** On Linux, click **Add to Menu** in the top bar to install the Brain Museum Studio launcher & icon straight into your Applications menu (and get subtle in-app notifications whenever a new release ships).
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+    M["Muse 2 / Muse S / 2016 (BLE)"] -->|256Hz EEG · 64Hz PPG · 52Hz IMU| DEV["MuseDeviceManager"]
+    SIM["Simulator & CSV Replay"] -->|Synthetic or Recorded Streams| DEV
+    DEV --> DSP["SignalProcessor (Pure-NumPy Biquad Notch + Bandpass + Artifact Gate + FFT + HRV)"]
+    DSP --> LAB["Neuro Lab (Calibration · Hybrid Cursor · Speller)"]
+    DSP --> ML["Personal ML (24-Feature Gaussian Classifier)"]
+    DSP --> BCI["BCI Trigger Engine (Safe/Armed)"]
+    DSP --> REC["Session Recorder (CSV + JSON)"]
+    DSP --> BRIDGE["OSC 1.0 UDP & Optional LSL Bridge"]
+    LAB & ML & BCI --> WS["FastAPI + 20 FPS WebSocket Server"]
+    WS --> UI["Native Desktop / HiDPI Web Studio (9 Interactive Modules)"]
+```
+
+---
+
+## 🎛️ Studio Modules at a Glance
+
+| Module | Highlights |
+| :--- | :--- |
+| **1. Live Monitor** | 256 Hz 4-ch EEG (`TP9`, `AF7`, `AF8`, `TP10`), **Notch 60/50 Hz**, **1–45 Hz Bandpass**, **Blink/EMG Artifact Gate**, Focus/Calm rings, 5-band FFT, 64 Hz PPG **BPM + HRV (RMSSD ms) + Coherence %**, CSV/JSON Recorder & **`▶ Replay`**. |
+| **2. 3D Interactive Brain** | 60 FPS offline 360° dual-hemisphere cortex, live **Neural Coherence Arcs**, **Frontal Alpha Asymmetry (`AF8 − AF7`)**, scrolling **1–45 Hz Spectrogram Heatmap**, and **Neuro-Pomodoro Deep Work** timer. |
+| **3. Neuro Lab** | 4-Step **Calibration Wizard** & Multi-User Profiles, **Neural Levitation** arena, **Hybrid Gyro+Brain Mind Cursor** (with Focus Clutch & 8°/s anti-drift), **Row-Column BCI Speller**, and opt-in OS control with **`STOP OS (Esc)`**. |
+| **4. Brain Museum Arcade** | **6 playable mind-controlled games** with HiDPI graphics, Web Audio SFX & keyboard fallbacks: *Neuro Runner*, *Alpha Zen Garden*, *Blink Breakout*, *Focus Flight*, *Synapse Invaders*, and *Theta Memory Pulse*. |
+| **5. Zen & Matrix Sanctuary** | **Multi-Stage Stereo Binaural Journeys** (`12→5.5→10 Hz`, etc.), biofeedback weather & chimes, 6 fullscreen Zen scenes, Meditation Journal, plus **Fullscreen Matrix Neurofeedback Mode** (Stillness Bullet-Time, ML State Shift, Focus Lock, 4 glyph sets, optional local **Ollama** narrator). |
+| **6. Studio+** | **Neuro-Synth** (generative brain-to-music + **Web MIDI Out**), **Smart Home** (Home Assistant / Hue webhooks), **2-Headband Co-Meditation Synchrony & Focus Tug-of-War**, and **1200×630 PNG Report Card** exporter. |
+| **7. BCI, OSC / LSL & ML Lab** | Safe/Armed gesture rules (`playerctl`, `xdotool`, OSC, webhooks), **OSC 1.0 UDP** (`127.0.0.1:5000`), optional **LSL Outlet** (`pylsl`), and a **24-Feature Personal Mental State Classifier** with Leave-One-Out accuracy. |
+
+<details>
+<summary><strong>🎮 Keyboard Shortcuts, Safety Guardrails & Optional Local Ollama Setup</strong></summary>
+
+- **Emergency OS Kill Switch:** Press **`Esc`** (or click **`STOP OS (Esc)`** in the header) at any time to immediately disarm OS Mouse, OS Typing, and BCI Triggers.
+- **Arcade Keyboard Fallbacks:** `Space` = Jump / Flap / Fire · `Shift` = Focus Boost · `←` / `→` = Steer · `1–4` = Memory Pulse quadrants.
+- **Optional Local Ollama for Matrix Mode:** Install [Ollama](https://ollama.com/) locally (`ollama pull llama3.2:1b` or `qwen2.5:1.5b`), start `ollama serve` on `127.0.0.1:11434`, and toggle **Local Ollama** in the Matrix Neurofeedback card for adaptive EN/ES/JA mindfulness cues (gracefully falls back to built-in cues when offline).
+
+</details>
+
+<details>
+<summary><strong>🔌 Key REST & WebSocket Endpoints (Local API on <code>127.0.0.1:8765</code>)</strong></summary>
+
+| Endpoint | Method | Purpose |
+| :--- | :---: | :--- |
+| `/ws` | `WS` | 20 FPS live telemetry stream (EEG, PPG, bands, coherence, IMU, gestures, ML, Lab) |
+| `/api/status` | `GET` | Full snapshot of device, filters, BCI, OSC/LSL, ML, profiles, and Neuro Lab |
+| `/api/connect/sim` / `/api/connect/ble` | `POST` | Start built-in Simulator or connect to a scanned Muse headband |
+| `/api/filters` | `POST` | Configure `notch_hz` (`60`/`50`/`null`), `bandpass`, and `artifact_rejection` |
+| `/api/matrix/narrate` | `POST` | Generate adaptive Matrix cue (EN/ES/JA, optional local Ollama) |
+| `/api/system/info` · `check-update` · `install-desktop` | `GET/POST` | Platform metadata, GitHub release check, and 1-click Linux `.desktop` install |
+
+</details>
 
 ---
 
@@ -129,18 +149,11 @@ python3 -m venv .venv
 
 Open **http://127.0.0.1:8765** in Chrome, Firefox, or Brave:
 1. Click **Sim** to preview live waveforms, 3D Brain, Neuro Lab, Games, and Meditation immediately.
-2. Power on your **Muse 2 / Muse S**, click **Scan**, select your headband, and click **Connect** (saved automatically for future launches!).
-
-> **Linux Wayland / COSMIC Note for Real OS Mouse & Typing:**
-> Everything inside the app works out of the box. If you want to arm **OS Mouse** or **OS Type** on Wayland (Pop!_OS COSMIC / GNOME / KDE), install `ydotool` and `ydotoold`:
-> ```bash
-> sudo apt install ydotool ydotoold
-> ```
-> For BCI media triggers (`Play/Pause`, `Next`), install `playerctl` (`sudo apt install playerctl`).
+2. Power on your **Muse 2 / Muse S**, click **Scan**, select your headband, and click **Connect** (saved automatically per profile!).
 
 ---
 
-## 📡 OSC & Hardware Compatibility
+## 📡 OSC, LSL & Hardware Compatibility
 
 ### OSC 1.0 Addresses (`127.0.0.1:5000`)
 
@@ -164,20 +177,56 @@ Open **http://127.0.0.1:8765** in Chrome, Firefox, or Brave:
 
 ---
 
+## ❓ Troubleshooting & FAQ
+
+<details>
+<summary><strong>Muse 2 / Muse S isn't showing up in Scan</strong></summary>
+
+Bluetooth LE only allows one active host connection at a time. Make sure the official Muse phone app is closed (or Bluetooth is toggled off on your phone), confirm `bluetoothctl power on` on Linux, and ensure the headband's white LED is pulsing in pairing mode.
+
+</details>
+
+<details>
+<summary><strong>Enabling Real OS Mouse & Typing on Linux Wayland / COSMIC</strong></summary>
+
+Everything inside the studio works out of the box. If you want to arm **OS Mouse** or **OS Type** on Wayland (Pop!_OS COSMIC / GNOME / KDE), install `ydotool` and `ydotoold`:
+```bash
+sudo apt install ydotool ydotoold
+```
+For BCI media triggers (`Play/Pause`, `Next`), install `playerctl` (`sudo apt install playerctl`).
+
+</details>
+
+<details>
+<summary><strong>Noisy waveforms or Focus ring jumping when I blink</strong></summary>
+
+Tuck hair behind your ears, gently moisten the forehead band, wait 3–5 seconds for the IIR bandpass filter to settle, and keep **Notch 60/50 Hz**, **1–45 Hz**, and **Artifact Gate** enabled in the Monitor header.
+
+</details>
+
+---
+
+## 🗺️ Road to `v1.0.0`
+
+- [x] `v0.0.x-alpha` — Native BLE driver, Pure-NumPy DSP, 3D Brain, 6 Arcade Games, Zen Sanctuary, Studio+, LSL/OSC, Personal ML
+- [x] `v0.1.0-beta` — CPU throttling, zombie-free subprocess reaping, cross-platform AppImage/macOS/Windows builds
+- [x] `v0.1.1-beta` — Blink/EMG Artifact Gate, Matrix Neurofeedback Mode, Browser Web BLE streaming, Update Checker & Linux App Menu installer
+- [ ] `v0.2.0-beta` — Multi-session SQLite/IndexedDB analytics dashboard, EDF+/BIDS clinical export, & custom audio theme packs
+- [ ] `v1.0.0` — Production release with signed installers, expanded multi-headset drivers, and full documentation site
+
+---
+
 ## 📁 Project Structure
 
 ```text
 brain-museum-studio/
 ├── docs/
-│   └── banner.svg                # Hero README banner
-├── packaging/
-│   ├── brain-museum-studio.desktop
-│   ├── brain-museum-studio.svg
-│   ├── brain-museum-studio.png
-│   └── brain-museum-studio.ico
+│   ├── banner.svg                # Hero README banner
+│   └── screenshots/              # Live studio screenshots
+├── packaging/                    # .desktop, SVG, PNG, ICO desktop assets
 ├── muse2_studio/
 │   ├── protocol.py               # Muse BLE GATT UUIDs & binary packet decoders
-│   ├── dsp.py                    # Pure-NumPy biquad filters, FFT, HRV RMSSD, coherence
+│   ├── dsp.py                    # Pure-NumPy biquad filters, Artifact Gate, FFT, HRV
 │   ├── device.py                 # Unified bleak BLE, Simulator & CSV Replay manager
 │   ├── neuro_lab.py              # Baseline calibration, hybrid cursor, OS input bridge
 │   ├── profiles.py               # Multi-user Brain Profile & saved device manager
@@ -188,37 +237,25 @@ brain-museum-studio/
 │   ├── server.py                 # FastAPI REST + 20 FPS WebSocket server
 │   ├── cli.py                    # Native desktop window (pywebview) & CLI entrypoint
 │   └── static/                   # Apple + Google inspired HiDPI web studio
-│       ├── index.html
-│       ├── style.css
-│       ├── manifest.json         # PWA manifest
-│       ├── icon.png              # Favicon & PWA icon
-│       ├── app.js                # Core monitor, WS client, Help Center
-│       ├── brain3d.js            # 3D Interactive Brain & Spectrogram
-│       ├── game.js               # Arcade core (Neuro Runner, Zen Garden, Breakout)
-│       ├── games_extra.js        # Focus Flight, Synapse Invaders, Memory Pulse
-│       ├── meditation.js         # Zen Sanctuary, Binaural Journeys & Journal
-│       ├── studio_extras.js      # Calibration Wizard, Profiles & Neuro-Pomodoro
-│       ├── studio_plus.js        # Neuro-Synth + MIDI, Smart Home, Co-Meditation
-│       ├── web_ble.js            # Browser-native Web Bluetooth Muse 2/S EEG driver
-│       ├── matrix.js             # Fullscreen Matrix Neurofeedback Mode
-│       └── insights.js           # Report Card PNG, Stillness Trends, LSL & Web BLE
+│       ├── index.html · style.css · manifest.json · icon.png
+│       ├── app.js · brain3d.js · game.js · games_extra.js
+│       ├── meditation.js · matrix.js · web_ble.js
+│       └── studio_extras.js · studio_plus.js · insights.js
 ├── tests/
 │   ├── test_protocol_and_dsp.py  # 11 protocol, DSP, HRV, ML, BCI & Lab unit tests
 │   └── test_api_e2e.py           # Artifact rejection & FastAPI E2E tests (13 total)
-├── CHANGELOG.md
-├── LICENSE                       # MIT License
-├── pyproject.toml
-├── run.sh
-└── build_local.sh
+├── CHANGELOG.md · LICENSE · pyproject.toml · run.sh · build_local.sh
 ```
 
 ---
 
-## 🧪 Testing
+## 🧪 Testing & Contributing
 
 ```bash
 PYTHONPATH=. .venv/bin/python -m pytest -v
 ```
+
+Pull requests, bug reports, new mind-controlled games, headset decoders, and neurofeedback protocols are warmly welcomed! Open an issue or PR on [GitHub](https://github.com/petebiggam357/brain-museum-studio).
 
 ---
 
