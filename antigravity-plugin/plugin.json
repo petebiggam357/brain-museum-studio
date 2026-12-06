@@ -1,0 +1,19 @@
+{
+  "name": "brain-museum-studio",
+  "version": "0.1.3-beta",
+  "description": "Connect Antigravity directly to Brain Museum Studio for real-time closed-loop EEG/PPG/HRV neurofeedback, live binaural/Matrix/Neuro-Lab steering, and researcher experiment markers.",
+  "skills": [
+    "skills/neuro-coach"
+  ],
+  "mcpServers": {
+    "brain-museum-studio": {
+      "command": "python3",
+      "args": [
+        "${PLUGIN_ROOT}/mcp/brain_museum_mcp.py"
+      ],
+      "env": {
+        "BRAIN_MUSEUM_URL": "http://127.0.0.1:8765"
+      }
+    }
+  }
+}

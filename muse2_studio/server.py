@@ -13,16 +13,17 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Set
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import __version__
-
+from .ai_coach import AiCoachEngine
 from .bci import BCIEngine
-from .bridge import LSLBridge, OSCBridge
+from .bridge import LSLBridge, OSCBridge, decode_osc_eeg_packet
 from .device import MuseDeviceManager
 from .dsp import SignalProcessor
+from .edf import csv_file_to_edf_bytes
 from .ml import PersonalStateClassifier
 from .neuro_lab import NeuroLabEngine
 from .profiles import ProfileManager
@@ -54,7 +55,10 @@ neuro_lab.focus_baseline = float(_active_prof["focus_baseline"])
 neuro_lab.calm_baseline = float(_active_prof["calm_baseline"])
 neuro_lab.focus_threshold = float(_active_prof["focus_threshold"])
 neuro_lab.calibrated = bool(_active_prof["calibrated"])
+ai_coach = AiCoachEngine()
 device = MuseDeviceManager(dsp=dsp, on_eeg_raw=recorder.write_eeg)
+_osc_in_task: asyncio.Task[None] | None = None
+_osc_in_state: Dict[str, Any] = {"enabled": False, "port": 5001, "packets_received": 0}
 
 ws_clients: Set[WebSocket] = set()
 _broadcaster_task: asyncio.Task[None] | None = None
@@ -200,6 +204,17 @@ async def _broadcast_loop() -> None:
         frame["lsl"] = lsl_bridge.status()
         frame["bci"] = {"armed": bci_engine.armed}
         frame["ml"] = ml_classifier.status()
+        ai_coach.push_telemetry(frame)
+        auto_dec = ai_coach.maybe_auto_step()
+        if auto_dec and auto_dec.get("action", {}).get("lab_focus_threshold") is not None:
+            neuro_lab.focus_threshold = float(auto_dec["action"]["lab_focus_threshold"])
+        frame["ai_coach"] = {
+            "enabled": ai_coach.config.enabled,
+            "goal": ai_coach.config.goal,
+            "decision_seq": ai_coach.decision_seq,
+            "latest_decision": ai_coach.latest_decision,
+            "actuators": ai_coach.current_actuators,
+        }
 
         if not ws_clients:
             continue
@@ -230,7 +245,7 @@ async def lifespan(_app: FastAPI):
         await device.disconnect()
 
 
-app = FastAPI(title="Brain Museum Studio", version="0.1.0-beta", lifespan=lifespan)
+app = FastAPI(title="Brain Museum Studio", version=__version__, lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -242,14 +257,18 @@ async def index() -> FileResponse:
 @app.get("/api/status")
 async def api_status() -> Dict[str, Any]:
     return {
+        "version": __version__,
+        "engine": "python",
         "device": device.status(),
         "recording": recorder.status(),
         "filters": dsp.filter_config(),
         "osc": osc_bridge.status(),
+        "osc_input": dict(_osc_in_state),
         "bci": bci_engine.status(),
         "ml": ml_classifier.status(),
         "lab": neuro_lab.status(),
         "profiles": profile_manager.status(),
+        "ai_coach": ai_coach.status(),
     }
 
 
@@ -643,6 +662,108 @@ async def api_matrix_narrate(req: MatrixNarrateRequest) -> Dict[str, Any]:
     pool = _MATRIX_FALLBACK_CUES[lang]
     idx = int((req.focus + req.calm) / 15) % len(pool)
     return {"source": "built-in", "cue": pool[idx], "language": lang}
+
+
+# --- Closed-Loop AI Neuro-Coach & Antigravity Control Endpoints ---
+@app.get("/api/ai/status")
+async def api_ai_status() -> Dict[str, Any]:
+    return ai_coach.status()
+
+
+@app.post("/api/ai/config")
+async def api_ai_config(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return ai_coach.configure(payload)
+
+
+@app.post("/api/ai/step")
+async def api_ai_step() -> Dict[str, Any]:
+    dec = await asyncio.to_thread(ai_coach.step)
+    if dec.get("action", {}).get("lab_focus_threshold") is not None:
+        neuro_lab.focus_threshold = float(dec["action"]["lab_focus_threshold"])
+    return dec
+
+
+@app.post("/api/ai/adjust")
+async def api_ai_adjust(payload: Dict[str, Any]) -> Dict[str, Any]:
+    source = str(payload.get("source") or "antigravity_mcp")
+    dec = ai_coach.apply_direct_adjustment(payload, source=source)
+    if dec.get("action", {}).get("lab_focus_threshold") is not None:
+        neuro_lab.focus_threshold = float(dec["action"]["lab_focus_threshold"])
+    return dec
+
+
+@app.get("/api/ai/log.csv")
+async def api_ai_log_csv() -> PlainTextResponse:
+    return PlainTextResponse(
+        ai_coach.export_audit_csv(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="brain_museum_ai_audit.csv"'},
+    )
+
+
+# --- Clinical EDF+ Recording Export ---
+@app.get("/api/recordings/{filename}/edf")
+async def api_recording_edf(filename: str) -> Response:
+    safe_name = Path(filename).name
+    target = RECORDINGS_DIR / safe_name
+    if not target.exists() or target.suffix.lower() != ".csv":
+        raise HTTPException(status_code=404, detail="CSV recording not found")
+    edf_bytes = await asyncio.to_thread(csv_file_to_edf_bytes, target)
+    return Response(
+        content=edf_bytes,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{target.stem}.edf"'},
+    )
+
+
+# --- Universal External Headset OSC/UDP Input ---
+class OscInputRequest(BaseModel):
+    enabled: bool = True
+    port: int = 5001
+
+
+@app.post("/api/osc/input")
+async def api_osc_input(req: OscInputRequest) -> Dict[str, Any]:
+    global _osc_in_task
+    if _osc_in_task is not None:
+        _osc_in_task.cancel()
+        _osc_in_task = None
+    _osc_in_state["enabled"] = False
+    _osc_in_state["port"] = max(1024, min(65535, int(req.port)))
+
+    if req.enabled:
+        import socket as _sock
+
+        port = _osc_in_state["port"]
+        sock = _sock.socket(_sock.AF_INET, _sock.SOCK_DGRAM)
+        sock.setsockopt(_sock.SOL_SOCKET, _sock.SO_REUSEADDR, 1)
+        try:
+            sock.bind(("0.0.0.0", port))
+            sock.setblocking(False)
+        except OSError as exc:
+            sock.close()
+            raise HTTPException(status_code=400, detail=f"Cannot bind UDP port {port}: {exc}") from exc
+
+        async def _rx_loop() -> None:
+            loop = asyncio.get_running_loop()
+            try:
+                while True:
+                    data = await loop.sock_recv(sock, 2048)
+                    parsed = decode_osc_eeg_packet(data)
+                    if parsed is not None:
+                        _osc_in_state["packets_received"] += 1
+                        for ch, val in zip(("TP9", "AF7", "AF8", "TP10"), parsed):
+                            dsp.push_eeg(ch, [val])
+                            recorder.write_eeg(ch, [val])
+            except asyncio.CancelledError:
+                pass
+            finally:
+                sock.close()
+
+        _osc_in_state["enabled"] = True
+        _osc_in_task = asyncio.create_task(_rx_loop())
+
+    return dict(_osc_in_state)
 
 
 # --- WebSocket ---

@@ -643,5 +643,38 @@
         bowlGain?.gain.setTargetAtTime(bowlLevel, ctx.currentTime, 0.6);
       }
     },
+    applyAdaptive(action) {
+      if (!action) return;
+      if (action.binaural_beat_hz != null || action.binaural_carrier_hz != null) {
+        if (ui.selPreset && ui.selPreset.value !== "custom") {
+          ui.selPreset.value = "custom";
+          ui.customWrap?.classList.remove("hidden");
+        }
+        if (action.binaural_carrier_hz != null && ui.rngCarrier) {
+          ui.rngCarrier.value = String(Math.round(action.binaural_carrier_hz));
+          if (ui.valCarrier) ui.valCarrier.textContent = `${Math.round(action.binaural_carrier_hz)} Hz`;
+        }
+        if (action.binaural_beat_hz != null && ui.rngBeat) {
+          ui.rngBeat.value = String(action.binaural_beat_hz);
+          if (ui.valBeat) ui.valBeat.textContent = `${Number(action.binaural_beat_hz).toFixed(2)} Hz`;
+        }
+        if (ctx && oscL && oscR) {
+          const carrier = Number(ui.rngCarrier?.value ?? 216);
+          const beat = Number(ui.rngBeat?.value ?? 7.83);
+          oscL.frequency.linearRampToValueAtTime(carrier, ctx.currentTime + 2.5);
+          oscR.frequency.linearRampToValueAtTime(carrier + beat, ctx.currentTime + 2.5);
+        }
+        syncAudioParams();
+      }
+      if (action.breath_pattern && ui.selBreath) {
+        ui.selBreath.value = action.breath_pattern;
+      }
+      if (action.cue && ui.cueText) {
+        ui.cueText.textContent = action.cue;
+      }
+    },
+    ringBell() {
+      try { ui.btnBell?.click(); } catch (_) {}
+    },
   };
 })();

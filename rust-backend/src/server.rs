@@ -14,13 +14,16 @@ use rust_embed::Embed;
 use serde::Deserialize;
 use tokio::sync::broadcast;
 
+use crate::ai_coach::{call_llm_provider, AdaptiveAction, AiCoachEngine, TelemetrySample};
 use crate::bci::{BciEngine, BciRule};
-use crate::bridge::OscBridge;
+use crate::bridge::{decode_osc_eeg_packet, OscBridge};
 use crate::device::MuseDeviceManager;
 use crate::dsp::{DetectedEvent, SignalProcessor};
+use crate::edf::csv_file_to_edf_bytes;
 use crate::ml::PersonalStateClassifier;
 use crate::neuro_lab::NeuroLabEngine;
 use crate::profiles::ProfileManager;
+use crate::protocol::EEG_CHANNELS;
 use crate::recorder::SessionRecorder;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -38,6 +41,9 @@ pub struct AppState {
     pub ml: Arc<Mutex<PersonalStateClassifier>>,
     pub profiles: Arc<Mutex<ProfileManager>>,
     pub lab: Arc<Mutex<NeuroLabEngine>>,
+    pub ai_coach: Arc<Mutex<AiCoachEngine>>,
+    pub osc_input_stop: Mutex<Option<tokio::sync::watch::Sender<bool>>>,
+    pub osc_input_state: Arc<Mutex<(bool, u16, u64)>>,
     pub ws_tx: broadcast::Sender<String>,
 }
 
@@ -61,6 +67,9 @@ impl AppState {
             ml: Arc::new(Mutex::new(PersonalStateClassifier::new(data_root.join("models")))),
             profiles: Arc::new(Mutex::new(profiles)),
             lab: Arc::new(Mutex::new(lab)),
+            ai_coach: Arc::new(Mutex::new(AiCoachEngine::new())),
+            osc_input_stop: Mutex::new(None),
+            osc_input_state: Arc::new(Mutex::new((false, 5001, 0))),
             ws_tx,
         })
     }
@@ -98,6 +107,51 @@ impl AppState {
                 };
 
                 let lab_state = state.lab.lock().unwrap().step(focus, calm, gyro);
+                let lab_thr = lab_state["focus_threshold"].as_f64().unwrap_or(50.0);
+                let in_zone = lab_state["in_zone"].as_bool().unwrap_or(false);
+                let streak = lab_state["current_streak_sec"].as_f64().unwrap_or(0.0);
+
+                // Push telemetry into rolling AI Coach window & check auto-step
+                let ai_due = {
+                    let mut ai = state.ai_coach.lock().unwrap();
+                    ai.push_telemetry(
+                        TelemetrySample {
+                            focus,
+                            calm,
+                            delta: frame["bands"]["relative"]["delta"].as_f64().unwrap_or(0.0),
+                            theta: frame["bands"]["relative"]["theta"].as_f64().unwrap_or(0.0),
+                            alpha: frame["bands"]["relative"]["alpha"].as_f64().unwrap_or(0.0),
+                            beta: frame["bands"]["relative"]["beta"].as_f64().unwrap_or(0.0),
+                            gamma: frame["bands"]["relative"]["gamma"].as_f64().unwrap_or(0.0),
+                            hrv_rmssd_ms: frame["metrics"]["hrv_rmssd_ms"].as_f64(),
+                            hrv_coherence: frame["metrics"]["hrv_coherence"].as_f64(),
+                            artifact_pct: frame["metrics"]["artifact_pct"].as_f64().unwrap_or(0.0),
+                            in_zone,
+                            streak_sec: streak,
+                            ml_label: ml_pred.as_ref().map(|p| p.label.clone()).unwrap_or_default(),
+                        },
+                        lab_thr,
+                    );
+                    ai.is_auto_due()
+                };
+                if ai_due {
+                    let st_clone = state.clone();
+                    tokio::spawn(async move {
+                        let _ = run_ai_step(&st_clone).await;
+                    });
+                }
+
+                let ai_summary = {
+                    let ai = state.ai_coach.lock().unwrap();
+                    serde_json::json!({
+                        "enabled": ai.config.enabled,
+                        "goal": ai.config.goal,
+                        "decision_seq": ai.decision_seq,
+                        "latest_decision": ai.latest_decision,
+                        "actuators": ai.actuators,
+                    })
+                };
+
                 let dev_status = state.device.get_status();
                 let rec_status = state.recorder.lock().unwrap().status();
                 let osc_status = state.osc.lock().unwrap().status();
@@ -109,6 +163,7 @@ impl AppState {
                     obj.insert("lsl".into(), serde_json::json!({"available": false, "enabled": false, "samples_pushed": 0}));
                     obj.insert("bci_fired".into(), serde_json::json!(bci_fired));
                     obj.insert("lab".into(), lab_state);
+                    obj.insert("ai_coach".into(), ai_summary);
                 }
 
                 if state.ws_tx.receiver_count() > 0 {
@@ -141,6 +196,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/record/stop", post(api_record_stop))
         .route("/api/recordings", get(api_recordings))
         .route("/api/recordings/:filename", get(api_recording_download))
+        .route("/api/recordings/:filename/edf", get(api_recording_edf))
         .route("/api/replay/start", post(api_replay_start))
         // BCI
         .route("/api/bci/arm", post(api_bci_arm))
@@ -149,7 +205,14 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/bci/rules/:id/test", post(api_bci_test))
         // OSC & LSL
         .route("/api/osc", post(api_osc))
+        .route("/api/osc/input", post(api_osc_input))
         .route("/api/lsl", post(api_lsl))
+        // Closed-Loop AI Coach & Antigravity Control
+        .route("/api/ai/status", get(api_ai_status))
+        .route("/api/ai/config", post(api_ai_config))
+        .route("/api/ai/step", post(api_ai_step))
+        .route("/api/ai/adjust", post(api_ai_adjust))
+        .route("/api/ai/log.csv", get(api_ai_log_csv))
         // Personal ML
         .route("/api/ml/collect", post(api_ml_collect))
         .route("/api/ml/train", post(api_ml_train))
@@ -218,6 +281,12 @@ async fn api_status(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> 
         "ml": st.ml.lock().unwrap().status(),
         "lab": st.lab.lock().unwrap().state_json(0.0),
         "profiles": st.profiles.lock().unwrap().payload(),
+        "ai_coach": st.ai_coach.lock().unwrap().status_json(),
+        "osc_input": {
+            "enabled": st.osc_input_state.lock().unwrap().0,
+            "port": st.osc_input_state.lock().unwrap().1,
+            "packets_received": st.osc_input_state.lock().unwrap().2,
+        }
     }))
 }
 
@@ -836,4 +905,200 @@ async fn api_system_check_update() -> Json<serde_json::Value> {
         "update_available": false,
         "release_url": "",
     }))
+}
+
+async fn run_ai_step(st: &Arc<AppState>) -> serde_json::Value {
+    let (cfg, actuators, summary) = {
+        let ai = st.ai_coach.lock().unwrap();
+        (ai.config.clone(), ai.actuators.clone(), ai.summarize_window())
+    };
+    let llm_res = call_llm_provider(&cfg, &actuators, &summary).await;
+    let dec = {
+        let mut ai = st.ai_coach.lock().unwrap();
+        match llm_res {
+            Some((act, src)) => ai.record_decision(summary, &act, src),
+            None => {
+                let heur = ai.heuristic_decide(&summary);
+                ai.record_decision(summary, &heur, "builtin")
+            }
+        }
+    };
+    if let Some(thr) = dec.action.lab_focus_threshold {
+        st.lab.lock().unwrap().focus_threshold = thr;
+    }
+    serde_json::json!(dec)
+}
+
+async fn api_ai_status(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    Json(st.ai_coach.lock().unwrap().status_json())
+}
+
+#[derive(Deserialize)]
+struct AiConfigReq {
+    enabled: Option<bool>,
+    goal: Option<String>,
+    custom_goal: Option<String>,
+    provider: Option<String>,
+    model: Option<String>,
+    base_url: Option<String>,
+    api_key: Option<String>,
+    interval_sec: Option<f64>,
+    allow_binaural: Option<bool>,
+    allow_breath: Option<bool>,
+    allow_lab_threshold: Option<bool>,
+    allow_matrix: Option<bool>,
+    allow_game: Option<bool>,
+}
+
+async fn api_ai_config(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<AiConfigReq>,
+) -> Json<serde_json::Value> {
+    let mut ai = st.ai_coach.lock().unwrap();
+    if let Some(v) = req.enabled { ai.config.enabled = v; }
+    if let Some(v) = req.goal { ai.config.goal = v; }
+    if let Some(v) = req.custom_goal { ai.config.custom_goal = v; }
+    if let Some(v) = req.provider { ai.config.provider = v; }
+    if let Some(v) = req.model { ai.config.model = v; }
+    if let Some(v) = req.base_url { ai.config.base_url = v; }
+    if let Some(v) = req.api_key { ai.config.api_key = v; }
+    if let Some(v) = req.interval_sec { ai.config.interval_sec = v.clamp(6.0, 60.0); }
+    if let Some(v) = req.allow_binaural { ai.config.allow_binaural = v; }
+    if let Some(v) = req.allow_breath { ai.config.allow_breath = v; }
+    if let Some(v) = req.allow_lab_threshold { ai.config.allow_lab_threshold = v; }
+    if let Some(v) = req.allow_matrix { ai.config.allow_matrix = v; }
+    if let Some(v) = req.allow_game { ai.config.allow_game = v; }
+    Json(ai.status_json())
+}
+
+async fn api_ai_step(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    Json(run_ai_step(&st).await)
+}
+
+#[derive(Deserialize)]
+struct AiAdjustReq {
+    #[serde(default = "default_mcp_src")]
+    source: String,
+    #[serde(flatten)]
+    action: AdaptiveAction,
+}
+fn default_mcp_src() -> String { "antigravity_mcp".into() }
+
+async fn api_ai_adjust(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<AiAdjustReq>,
+) -> Json<serde_json::Value> {
+    let dec = {
+        let mut ai = st.ai_coach.lock().unwrap();
+        let summary = ai.summarize_window();
+        ai.record_decision(summary, &req.action, &req.source)
+    };
+    if let Some(thr) = dec.action.lab_focus_threshold {
+        st.lab.lock().unwrap().focus_threshold = thr;
+    }
+    Json(serde_json::json!(dec))
+}
+
+async fn api_ai_log_csv(State(st): State<Arc<AppState>>) -> Response {
+    let csv = st.ai_coach.lock().unwrap().export_audit_csv();
+    (
+        [
+            (header::CONTENT_TYPE, "text/csv; charset=utf-8"),
+            (header::CONTENT_DISPOSITION, "attachment; filename=\"brain_museum_ai_audit.csv\""),
+        ],
+        csv,
+    )
+        .into_response()
+}
+
+async fn api_recording_edf(
+    State(st): State<Arc<AppState>>,
+    Path(filename): Path<String>,
+) -> Response {
+    let safe_name = PathBuf::from(&filename)
+        .file_name()
+        .map(|s| s.to_os_string())
+        .unwrap_or_default();
+    let full = st.recorder.lock().unwrap().dir.join(safe_name);
+    match csv_file_to_edf_bytes(&full) {
+        Ok(bytes) => {
+            let stem = full.file_stem().and_then(|s| s.to_str()).unwrap_or("recording");
+            let disp = format!("attachment; filename=\"{stem}.edf\"");
+            (
+                [
+                    (header::CONTENT_TYPE, "application/octet-stream".to_string()),
+                    (header::CONTENT_DISPOSITION, disp),
+                ],
+                bytes,
+            )
+                .into_response()
+        }
+        Err(_) => (StatusCode::NOT_FOUND, "CSV recording not found").into_response(),
+    }
+}
+
+#[derive(Deserialize)]
+struct OscInputReq {
+    enabled: bool,
+    #[serde(default = "default_osc_in_port")]
+    port: u16,
+}
+fn default_osc_in_port() -> u16 { 5001 }
+
+async fn api_osc_input(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<OscInputReq>,
+) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
+    if let Some(tx) = st.osc_input_stop.lock().unwrap().take() {
+        let _ = tx.send(true);
+    }
+    let port = req.port.clamp(1024, 65535);
+    {
+        let mut s = st.osc_input_state.lock().unwrap();
+        s.0 = false;
+        s.1 = port;
+    }
+
+    if req.enabled {
+        let sock = tokio::net::UdpSocket::bind(("0.0.0.0", port))
+            .await
+            .map_err(|e| (StatusCode::BAD_REQUEST, format!("Cannot bind UDP {port}: {e}")))?;
+        let (tx, mut rx) = tokio::sync::watch::channel(false);
+        *st.osc_input_stop.lock().unwrap() = Some(tx);
+        st.osc_input_state.lock().unwrap().0 = true;
+
+        let dsp = st.dsp.clone();
+        let rec = st.recorder.clone();
+        let st_info = st.osc_input_state.clone();
+        tokio::spawn(async move {
+            let mut buf = [0u8; 2048];
+            loop {
+                tokio::select! {
+                    _ = rx.changed() => {
+                        if *rx.borrow() { break; }
+                    }
+                    res = sock.recv_from(&mut buf) => {
+                        if let Ok((n, _)) = res {
+                            if let Some(vals) = decode_osc_eeg_packet(&buf[..n]) {
+                                st_info.lock().unwrap().2 += 1;
+                                let mut d = dsp.lock().unwrap();
+                                let mut r = rec.lock().unwrap();
+                                for (i, ch) in EEG_CHANNELS.iter().enumerate() {
+                                    d.push_eeg(ch, &[vals[i]]);
+                                    r.write_eeg(ch, &[vals[i]]);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    let s = *st.osc_input_state.lock().unwrap();
+    Ok(Json(serde_json::json!({
+        "enabled": s.0,
+        "port": s.1,
+        "packets_received": s.2,
+    })))
 }

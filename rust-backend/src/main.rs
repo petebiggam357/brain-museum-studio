@@ -1,9 +1,11 @@
-//! Brain Museum Studio — Native Rust Standalone Entrypoint & CLI.
+//! Brain Museum Studio — Native Rust Standalone Entrypoint, Server & `ctl` CLI.
 
+mod ai_coach;
 mod bci;
 mod bridge;
 mod device;
 mod dsp;
+mod edf;
 mod ml;
 mod neuro_lab;
 mod profiles;
@@ -15,7 +17,7 @@ use std::net::TcpListener;
 use std::path::PathBuf;
 use std::process::Command;
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
 
 #[derive(Parser, Debug)]
 #[command(name = "brain-museum-studio", version, about = "Native Rust Muse 2 / Muse S EEG & PPG Neurotech Studio")]
@@ -35,6 +37,50 @@ struct Cli {
     /// Headless server mode (do not launch any window)
     #[arg(long)]
     headless: bool,
+
+    #[command(subcommand)]
+    command: Option<Commands>,
+}
+
+#[derive(Subcommand, Debug)]
+enum Commands {
+    /// Control or inspect a running Brain Museum Studio instance over localhost HTTP
+    Ctl {
+        /// Base URL of the running studio
+        #[arg(long, default_value = "http://127.0.0.1:8765")]
+        url: String,
+        #[command(subcommand)]
+        action: CtlAction,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum CtlAction {
+    /// Print live JSON status & telemetry summary
+    Status,
+    /// Send a safety-clamped live neurofeedback adjustment
+    Adjust {
+        #[arg(long)]
+        beat: Option<f64>,
+        #[arg(long)]
+        carrier: Option<f64>,
+        #[arg(long)]
+        breath: Option<String>,
+        #[arg(long)]
+        threshold: Option<f64>,
+        #[arg(long)]
+        matrix_protocol: Option<String>,
+        #[arg(long)]
+        matrix_glyphs: Option<String>,
+        #[arg(long)]
+        game_speed: Option<f64>,
+        #[arg(long)]
+        cue: Option<String>,
+        #[arg(long)]
+        reasoning: Option<String>,
+    },
+    /// Drop a timestamped experiment marker into the live stream & recording
+    Marker { label: String },
 }
 
 fn find_free_port(host: &str, start: u16) -> u16 {
@@ -48,7 +94,6 @@ fn find_free_port(host: &str, start: u16) -> u16 {
 
 fn launch_ui(url: &str, prefer_browser: bool) {
     if !prefer_browser {
-        // Prefer chromeless standalone app window (Chromium / Brave / Chrome / Edge)
         for bin in ["brave-browser", "google-chrome", "chromium", "chromium-browser", "microsoft-edge"] {
             if Command::new(bin).arg(format!("--app={url}")).spawn().is_ok() {
                 return;
@@ -63,10 +108,73 @@ fn launch_ui(url: &str, prefer_browser: bool) {
     let _ = Command::new("cmd").args(["/C", "start", url]).spawn();
 }
 
+async fn run_ctl(url: &str, action: CtlAction) {
+    let base = url.trim_end_matches('/');
+    let client = reqwest::Client::new();
+    let res = match action {
+        CtlAction::Status => client.get(format!("{base}/api/status")).send().await,
+        CtlAction::Marker { label } => {
+            client
+                .post(format!("{base}/api/marker"))
+                .json(&serde_json::json!({ "label": label }))
+                .send()
+                .await
+        }
+        CtlAction::Adjust {
+            beat,
+            carrier,
+            breath,
+            threshold,
+            matrix_protocol,
+            matrix_glyphs,
+            game_speed,
+            cue,
+            reasoning,
+        } => {
+            let mut body = serde_json::Map::new();
+            body.insert("source".into(), serde_json::json!("cli_ctl"));
+            if let Some(v) = beat { body.insert("binaural_beat_hz".into(), serde_json::json!(v)); }
+            if let Some(v) = carrier { body.insert("binaural_carrier_hz".into(), serde_json::json!(v)); }
+            if let Some(v) = breath { body.insert("breath_pattern".into(), serde_json::json!(v)); }
+            if let Some(v) = threshold { body.insert("lab_focus_threshold".into(), serde_json::json!(v)); }
+            if let Some(v) = matrix_protocol { body.insert("matrix_protocol".into(), serde_json::json!(v)); }
+            if let Some(v) = matrix_glyphs { body.insert("matrix_glyphs".into(), serde_json::json!(v)); }
+            if let Some(v) = game_speed { body.insert("game_speed_scale".into(), serde_json::json!(v)); }
+            if let Some(v) = cue { body.insert("cue".into(), serde_json::json!(v)); }
+            if let Some(v) = reasoning { body.insert("reasoning".into(), serde_json::json!(v)); }
+            client
+                .post(format!("{base}/api/ai/adjust"))
+                .json(&serde_json::Value::Object(body))
+                .send()
+                .await
+        }
+    };
+
+    match res {
+        Ok(resp) => match resp.text().await {
+            Ok(txt) => println!("{txt}"),
+            Err(e) => {
+                eprintln!("Failed reading response: {e}");
+                std::process::exit(1);
+            }
+        },
+        Err(e) => {
+            eprintln!("Cannot reach Brain Museum Studio at {base}: {e}");
+            std::process::exit(1);
+        }
+    }
+}
+
 #[tokio::main]
 async fn main() {
-    tracing_subscriber::fmt::init();
     let cli = Cli::parse();
+
+    if let Some(Commands::Ctl { url, action }) = cli.command {
+        run_ctl(&url, action).await;
+        return;
+    }
+
+    tracing_subscriber::fmt::init();
 
     let data_root = dirs::home_dir()
         .map(|h| h.join(".brain-museum-studio"))
@@ -106,7 +214,6 @@ mod tests {
     #[test]
     fn test_protocol_command_and_eeg_decode() {
         assert_eq!(protocol::encode_command("p50"), vec![4, b'p', b'5', b'0', b'\n']);
-        // Midpoint 2048 -> 0.0 uV
         let mut pkt = vec![0u8; 20];
         pkt[0] = 0;
         pkt[1] = 42;
@@ -141,10 +248,20 @@ mod tests {
     }
 
     #[test]
-    fn test_osc_packet_encoding() {
-        let pkt = bridge::encode_osc_message("/muse/metrics/focus", &[bridge::OscArg::Float(0.75)]);
+    fn test_osc_packet_encode_and_decode_eeg() {
+        let pkt = bridge::encode_osc_message(
+            "/muse/eeg",
+            &[
+                bridge::OscArg::Float(12.5),
+                bridge::OscArg::Float(-8.25),
+                bridge::OscArg::Float(4.0),
+                bridge::OscArg::Float(19.0),
+            ],
+        );
         assert_eq!(pkt.len() % 4, 0);
-        assert!(pkt.starts_with(b"/muse/metrics/focus\0"));
+        let decoded = bridge::decode_osc_eeg_packet(&pkt).unwrap();
+        assert!((decoded[0] - 12.5).abs() < 1e-4);
+        assert!((decoded[1] + 8.25).abs() < 1e-4);
     }
 
     #[test]
@@ -168,5 +285,35 @@ mod tests {
         let pred = clf.predict(&probe).unwrap();
         assert_eq!(pred.label, "Calm");
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_ai_coach_safety_clamps() {
+        let cfg = ai_coach::AiCoachConfig::default();
+        let cur = ai_coach::ActuatorState::default(); // beat=10.0, carrier=216, thr=50
+        let wild = ai_coach::AdaptiveAction {
+            binaural_beat_hz: Some(250.0),
+            binaural_carrier_hz: Some(900.0),
+            breath_pattern: Some("invalid_mode".into()),
+            lab_focus_threshold: Some(99.0),
+            game_speed_scale: Some(5.0),
+            ..Default::default()
+        };
+        let clamped = ai_coach::clamp_action(&wild, &cur, &cfg);
+        assert_eq!(clamped.binaural_beat_hz, Some(12.5)); // max +2.5 step
+        assert_eq!(clamped.binaural_carrier_hz, Some(236.0)); // max +20 step
+        assert_eq!(clamped.breath_pattern, None); // invalid rejected
+        assert_eq!(clamped.lab_focus_threshold, Some(55.0)); // max +5 step
+        assert_eq!(clamped.game_speed_scale, Some(1.30)); // clamped ceiling
+    }
+
+    #[test]
+    fn test_edf_binary_header_and_size() {
+        let rows = vec![[10.0, -5.0, 2.5, 15.0]; 300]; // 300 samples -> 2 records @ 256 Hz
+        let bytes = edf::build_edf_bytes(&rows, "TestSession");
+        let header_size = 256 + 4 * 256;
+        let data_size = 2 * 4 * 256 * 2;
+        assert_eq!(bytes.len(), header_size + data_size);
+        assert_eq!(&bytes[0..8], b"0       ");
     }
 }

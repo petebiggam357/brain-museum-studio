@@ -2,6 +2,16 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.3-beta` — Closed-Loop AI Neuro-Coach, Antigravity MCP Plugin + CLI, Clinical EDF+, Sleep Lab & Cross-Platform Rust 🤖🧠
+
+### New
+- **Pillar 1 — Closed-Loop Adaptive AI Neuro-Coach (`ai_coach.rs`, `ai_coach.py`, `ai_coach.js`):** Continuously summarizes rolling 10–15s EEG/PPG/HRV/ML telemetry windows and safely steers **Binaural Beats**, **Breath Pacing**, **Neuro Lab Focus Threshold**, **Matrix Mode**, and **Arcade Speed** toward 5 goal protocols (`Deep Alpha Stillness`, `Theta Creativity`, `Sustained SMR Focus`, `HRV Recovery`, or `Custom Researcher Protocol`). Defaults to **Auto (Local Ollama → Offline Built-In Heuristic)** with optional **OpenAI-Compatible API**, strict deterministic safety clamps, live top-bar pill, and **Audit CSV export** (`/api/ai/log.csv`).
+- **Pillar 2 — Antigravity Plugin, MCP Server & Native Rust `ctl` CLI (`antigravity-plugin/`, `main.rs`):** Ready-to-install Antigravity Plugin + stdio JSON-RPC MCP server (`brain_get_telemetry`, `brain_set_protocol`, `brain_adjust_training`, `brain_add_marker`, `brain_get_audit_log`) + `neuro-coach` skill, plus native `brain-museum-studio ctl status|adjust|marker` CLI subcommands.
+- **Pillar 3 — Clinical EDF+ Recording Export (`edf.rs`, `edf.py`):** Zero-dependency 16-bit `.edf` exporter (`GET /api/recordings/{csv}/edf` + 1-click **EDF** link in Session Recorder) directly openable in **MNE-Python, EEGLAB, and EDFbrowser**.
+- **Pillar 4 — Adaptive Deep-Work Flow Audio & Nap/Sleep Staging Lab (`ai_coach.js`, `index.html`):** Adds adaptive brown-noise focus support + high-Beta/low-HRV strain break cues to Neuro-Pomodoro, plus an experimental 30s-epoch **Nap & Sleep Hypnogram** (`Wake · REM-like · Light · Deep Delta`) with optional **Smart Gentle Wake** singing-bowl chime.
+- **Pillar 5 — Universal External Headset OSC Input & Cross-Platform Rust Releases (`bridge.rs`, `bridge.py`, `release.yml`):** Listen on UDP (default `:5001`) for incoming `/muse/eeg` floats from OpenBCI, Emotiv, or LSL-to-OSC bridges, and build native ~7–8 MB Rust single binaries for **Linux x64, macOS arm64, and Windows x64**.
+- **Expanded Verification:** **22 automated tests passing** (16 Python `pytest` + 6 Rust `cargo test`).
+
 ## `v0.1.2-beta` — Native Rust Core Backend (7.4 MB Single Binary) 🦀⚡
 
 ### New

@@ -197,5 +197,11 @@
         ui.hudTop.textContent = `Calm ${Math.round(live.calm)} · Focus ${Math.round(live.focus)} · Glyphs: ${(ui.selGlyphs?.value || "katakana").toUpperCase()}${mlTxt}`;
       }
     },
+    applyAdaptive(action) {
+      if (!action) return;
+      if (action.matrix_protocol && ui.selProtocol) ui.selProtocol.value = action.matrix_protocol;
+      if (action.matrix_glyphs && ui.selGlyphs) ui.selGlyphs.value = action.matrix_glyphs;
+      if (action.cue && ui.hudCue) ui.hudCue.textContent = action.cue;
+    },
   };
 })();

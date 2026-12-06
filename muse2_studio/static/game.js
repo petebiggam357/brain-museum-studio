@@ -724,6 +724,8 @@
     getAnimTime: () => animTime,
   };
 
+  let adaptiveSpeedScale = 1.0;
+
   window.BrainMuseumGame = {
     onFrame(frame) {
       const m = frame.metrics || {};
@@ -734,6 +736,12 @@
         if (ev.kind === "blink" || ev.kind === "double_blink" || ev.kind === "jaw_clench") {
           registry[activeGame]?.onTrigger?.(ev.kind);
         }
+      }
+    },
+    applyAdaptive(action) {
+      if (action && action.game_speed_scale != null) {
+        adaptiveSpeedScale = Math.max(0.75, Math.min(1.30, Number(action.game_speed_scale) || 1.0));
+        bci.speedScale = adaptiveSpeedScale;
       }
     },
   };

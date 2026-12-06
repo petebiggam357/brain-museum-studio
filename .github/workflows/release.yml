@@ -147,28 +147,51 @@ jobs:
           name: python-dist
           path: dist/*
 
-  build-rust-linux:
+  build-rust-binaries:
     needs: test
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            artifact: brain-museum-studio-rust-linux-x64
+            archive: tar.gz
+          - os: macos-15
+            artifact: brain-museum-studio-rust-macos-arm64
+            archive: tar.gz
+          - os: windows-latest
+            artifact: brain-museum-studio-rust-windows-x64
+            archive: zip
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux BLE dev headers
+        if: matrix.os == 'ubuntu-22.04'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
       - name: Test & build native Rust single binary
         run: |
           cargo test --manifest-path rust-backend/Cargo.toml
           cargo build --release --manifest-path rust-backend/Cargo.toml
+      - name: Package Rust archive (Unix)
+        if: matrix.archive == 'tar.gz'
+        run: |
           mkdir -p release_assets
-          tar -czf release_assets/brain-museum-studio-rust-linux-x64.tar.gz -C rust-backend/target/release brain-museum-studio
+          tar -czf "release_assets/${{ matrix.artifact }}.tar.gz" -C rust-backend/target/release brain-museum-studio
+      - name: Package Rust archive (Windows)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release_assets | Out-Null
+          Compress-Archive -Path rust-backend/target/release/brain-museum-studio.exe -DestinationPath "release_assets/${{ matrix.artifact }}.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: rust-linux-x64
+          name: ${{ matrix.artifact }}
           path: release_assets/*
 
   publish-release:
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.test.result == 'success'
-    needs: [test, build-binaries, build-python-dist, build-rust-linux]
+    needs: [test, build-binaries, build-python-dist, build-rust-binaries]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

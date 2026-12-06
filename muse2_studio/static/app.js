@@ -466,6 +466,7 @@
           <span class="rec-links">
             <a href="#" class="rec-replay" data-csv="${rec.csv_file}">▶ Replay</a>
             <a href="/api/recordings/${encodeURIComponent(rec.csv_file)}" download>CSV</a>
+            <a href="/api/recordings/${encodeURIComponent(rec.csv_file)}/edf" download title="Clinical EDF+ for MNE-Python / EEGLAB / EDFbrowser">EDF</a>
             <a href="/api/recordings/${encodeURIComponent(rec.summary_file)}" download>JSON</a>
           </span>`;
         li.querySelector(".rec-replay")?.addEventListener("click", async (e) => {
@@ -1128,6 +1129,7 @@
       if (window.BrainMuseumPlus) window.BrainMuseumPlus.onFrame(frame);
       if (window.BrainMuseumInsights) window.BrainMuseumInsights.onFrame(frame);
       if (window.BrainMuseumMatrix) window.BrainMuseumMatrix.onFrame(frame);
+      if (window.BrainMuseumAI) window.BrainMuseumAI.onFrame(frame);
 
       // Update Neuro Lab telemetry
       if (frame.lab) {

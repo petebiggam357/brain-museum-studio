@@ -41,6 +41,34 @@ pub fn encode_osc_message(address: &str, args: &[OscArg]) -> Vec<u8> {
     out
 }
 
+/// Decode an incoming OSC 1.0 packet for `/muse/eeg` containing 4 big-endian floats `(TP9, AF7, AF8, TP10)`.
+pub fn decode_osc_eeg_packet(data: &[u8]) -> Option<[f64; 4]> {
+    let nul = data.iter().position(|&b| b == 0)?;
+    let addr = std::str::from_utf8(&data[..nul]).ok()?;
+    if addr != "/muse/eeg" {
+        return None;
+    }
+    let tag_start = (nul + 4) & !3;
+    if tag_start >= data.len() {
+        return None;
+    }
+    let tag_nul = data[tag_start..].iter().position(|&b| b == 0)? + tag_start;
+    let tags = std::str::from_utf8(&data[tag_start..tag_nul]).ok()?;
+    if !tags.starts_with(",ffff") {
+        return None;
+    }
+    let arg_start = (tag_nul + 4) & !3;
+    if arg_start + 16 > data.len() {
+        return None;
+    }
+    let mut vals = [0.0_f64; 4];
+    for i in 0..4 {
+        let off = arg_start + i * 4;
+        vals[i] = f32::from_be_bytes([data[off], data[off + 1], data[off + 2], data[off + 3]]) as f64;
+    }
+    Some(vals)
+}
+
 #[derive(Clone, Debug, Serialize)]
 pub struct OscStatus {
     pub enabled: bool,

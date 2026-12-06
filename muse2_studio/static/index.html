@@ -24,6 +24,7 @@
           <span class="dot" id="conn-dot"></span>
           <span id="conn-status">Disconnected</span>
           <span class="ml-pill hidden" id="ml-live-pill">State: --</span>
+          <span class="pill-chip on hidden" id="ai-live-pill" title="Closed-Loop AI Neuro-Coach / Antigravity MCP Status">AI Coach</span>
           <a id="update-pill" class="pill-chip on hidden" href="https://github.com/petebiggam357/brain-museum-studio/releases" target="_blank" rel="noopener" style="text-decoration:none" title="A newer version of Brain Museum Studio is available">Update Available</a>
           <button id="btn-emergency-stop" class="btn danger small hidden" title="Immediately disarm OS Mouse &amp; Keyboard (or press Esc)">STOP OS (Esc)</button>
         </div>
@@ -374,6 +375,11 @@
             </div>
             <span class="pill-chip mono" id="pomo-timer">25:00</span>
             <span class="pill-chip on" id="pomo-score">Deep Work Score: --</span>
+            <label class="toggle-pill" title="Softly fades in brown noise if Focus dips for &gt;20s and alerts on high-Beta strain">
+              <input type="checkbox" id="chk-pomo-flow-audio" />
+              <span>Adaptive Flow Audio</span>
+            </label>
+            <span class="muted" id="pomo-flow-hint"></span>
             <span class="muted" id="pomo-status">Idle</span>
             <button id="btn-pomo-toggle" class="btn primary small">Start Sprint</button>
           </div>
@@ -822,6 +828,30 @@
         </div>
       </section>
 
+      <!-- Nap & Sleep Staging Lab (Experimental Hypnogram + Smart Gentle Wake) -->
+      <section class="card span-3">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Muse S / Muse 2 · Experimental 30s Epoch Estimator (Non-Medical)</span>
+            <h2>Nap &amp; Sleep Staging Lab</h2>
+          </div>
+          <div class="controls">
+            <span class="pill-chip" id="sleep-stage-badge">Idle</span>
+            <label class="toggle-pill" title="Ring Tibetan singing bowl when rising out of Deep Delta into Light sleep">
+              <input type="checkbox" id="chk-sleep-wake" checked />
+              <span>Smart Gentle Wake</span>
+            </label>
+            <button id="btn-sleep-toggle" class="btn primary small">Start Nap / Sleep Lab</button>
+          </div>
+        </div>
+        <div class="canvas-shell" style="height:126px">
+          <canvas id="sleep-hypno-canvas"></canvas>
+        </div>
+        <div class="card-footer">
+          <span class="muted" id="sleep-summary">Tracks Wake · REM-like · Light · Deep Delta estimates every 30s</span>
+        </div>
+      </section>
+
       <!-- Post-Session Reflection & Enlightenment Journal -->
       <section class="card span-3 hidden" id="med-summary-card">
         <div class="card-header">
@@ -931,6 +961,12 @@
           <div class="controls" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
             <button id="btn-lsl-toggle" class="btn tonal small" disabled>Start LSL Outlet</button>
             <span class="pill-chip" id="lsl-status-badge">pip install pylsl</span>
+          </div>
+          <div class="controls" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <span class="muted">External Headset OSC Input (UDP):</span>
+            <input id="osc-in-port" type="number" value="5001" min="1024" max="65535" style="width:82px" />
+            <button id="btn-osc-in-toggle" class="btn tonal small">Listen OSC Input</button>
+            <span class="muted mono" id="osc-in-status">Off</span>
           </div>
         </div>
       </section>
@@ -1214,6 +1250,68 @@
           </div>
         </div>
       </section>
+      <!-- Card 0: Closed-Loop Adaptive AI Neuro-Coach & Antigravity MCP Bridge -->
+      <section class="card span-3">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Closed-Loop Adaptive Neurofeedback · Safety-Clamped · Antigravity MCP Ready</span>
+            <h2>AI Neuro-Coach &amp; Researcher Protocol Engine</h2>
+          </div>
+          <div class="controls">
+            <span class="pill-chip" id="ai-coach-status">Paused</span>
+            <button id="btn-ai-toggle" class="btn primary small">Start Closed-Loop</button>
+            <button id="btn-ai-step" class="btn tonal small">Step Once</button>
+            <a id="btn-ai-export" class="btn tonal small" href="/api/ai/log.csv" download style="text-decoration:none">Export Audit CSV</a>
+          </div>
+        </div>
+        <div class="bento-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin-bottom:12px">
+          <div class="form-col">
+            <label class="field-lbl">Goal Protocol</label>
+            <select id="sel-ai-goal">
+              <option value="deep_alpha_stillness" selected>Deep Alpha Stillness (7.83–10 Hz)</option>
+              <option value="theta_creativity">Theta Creativity Crossover (5.5–7.5 Hz)</option>
+              <option value="sustained_smr_focus">Sustained SMR Focus (Auto-Shaping)</option>
+              <option value="hrv_recovery">Parasympathetic HRV Recovery</option>
+              <option value="custom_research">Custom Researcher Protocol</option>
+            </select>
+            <input id="inp-ai-custom-goal" type="text" placeholder="Optional custom neuroscientist protocol prompt..." />
+          </div>
+          <div class="form-col">
+            <label class="field-lbl">AI Provider &amp; Cycle</label>
+            <div class="controls">
+              <select id="sel-ai-provider" style="flex:1">
+                <option value="auto" selected>Auto (Local Ollama → Built-In)</option>
+                <option value="builtin">Built-In Heuristic (Offline)</option>
+                <option value="ollama">Local Ollama (127.0.0.1:11434)</option>
+                <option value="openai_compat">OpenAI-Compatible API</option>
+              </select>
+              <select id="sel-ai-interval" style="width:82px" title="Closed-loop evaluation cycle">
+                <option value="10">10s</option>
+                <option value="12" selected>12s</option>
+                <option value="20">20s</option>
+                <option value="30">30s</option>
+              </select>
+            </div>
+            <div class="controls">
+              <input id="inp-ai-model" type="text" value="llama3.2:1b" placeholder="Model (e.g. llama3.2:1b)" style="flex:1" />
+              <input id="inp-ai-url" type="text" value="http://127.0.0.1:11434" placeholder="Base URL" style="flex:1" />
+              <input id="inp-ai-key" type="password" placeholder="Optional API Key" style="width:120px" />
+            </div>
+          </div>
+          <div class="form-col">
+            <label class="field-lbl">Allowed Live Actuators (Safety-Clamped)</label>
+            <div class="controls" style="flex-wrap:wrap;gap:6px">
+              <label class="toggle-pill"><input type="checkbox" id="chk-ai-binaural" checked /><span>Binaural Hz</span></label>
+              <label class="toggle-pill"><input type="checkbox" id="chk-ai-breath" checked /><span>Breath</span></label>
+              <label class="toggle-pill"><input type="checkbox" id="chk-ai-lab" checked /><span>Lab Thresh</span></label>
+              <label class="toggle-pill"><input type="checkbox" id="chk-ai-matrix" checked /><span>Matrix</span></label>
+              <label class="toggle-pill"><input type="checkbox" id="chk-ai-game" checked /><span>Game DDA</span></label>
+            </div>
+          </div>
+        </div>
+        <ul class="clean-list" id="ai-decision-list" style="max-height:160px;overflow-y:auto"></ul>
+      </section>
+
       <!-- Card 4: Shareable Brain Report Card PNG & Multi-Session Trends -->
       <section class="card span-3">
         <div class="card-header">
@@ -1263,6 +1361,7 @@
   <script src="/static/studio_plus.js"></script>
   <script src="/static/web_ble.js"></script>
   <script src="/static/matrix.js"></script>
+  <script src="/static/ai_coach.js"></script>
   <script src="/static/insights.js"></script>
 </body>
 </html>

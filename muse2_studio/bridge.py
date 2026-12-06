@@ -45,6 +45,31 @@ def encode_osc_message(address: str, *args: OscArg) -> bytes:
     return addr_bytes + tag_bytes + bytes(payload)
 
 
+def decode_osc_eeg_packet(data: bytes) -> Optional[tuple[float, float, float, float]]:
+    """Decode an incoming OSC 1.0 `/muse/eeg` UDP packet carrying 4 big-endian floats."""
+    nul = data.find(b"\x00")
+    if nul < 0:
+        return None
+    try:
+        addr = data[:nul].decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if addr != "/muse/eeg":
+        return None
+    tag_start = (nul + 4) & ~3
+    tag_nul = data.find(b"\x00", tag_start)
+    if tag_nul < 0:
+        return None
+    tags = data[tag_start:tag_nul].decode("ascii", errors="ignore")
+    if not tags.startswith(",ffff"):
+        return None
+    arg_start = (tag_nul + 4) & ~3
+    if arg_start + 16 > len(data):
+        return None
+    vals = struct.unpack(">ffff", data[arg_start : arg_start + 16])
+    return (float(vals[0]), float(vals[1]), float(vals[2]), float(vals[3]))
+
+
 class OSCBridge:
     """Streams live Muse 2 telemetry & BCI events over UDP OSC."""
 

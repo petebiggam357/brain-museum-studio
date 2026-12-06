@@ -54,3 +54,77 @@ def test_server_endpoints_e2e() -> None:
             assert cue["language"] == lang and len(cue["cue"]) > 5
 
     asyncio.run(_run())
+
+
+def test_ai_coach_safety_clamps_and_endpoints() -> None:
+    from muse2_studio.ai_coach import AiCoachConfig, clamp_action
+    from muse2_studio.server import api_ai_adjust, api_ai_config, api_ai_log_csv, api_ai_status, api_ai_step
+
+    clamped = clamp_action(
+        {
+            "binaural_beat_hz": 250.0,
+            "binaural_carrier_hz": 900.0,
+            "breath_pattern": "not_a_pattern",
+            "lab_focus_threshold": 99.0,
+            "game_speed_scale": 9.0,
+        },
+        {"binaural_beat_hz": 10.0, "binaural_carrier_hz": 216.0, "lab_focus_threshold": 50.0},
+        AiCoachConfig(),
+    )
+    assert clamped["binaural_beat_hz"] == 12.5
+    assert clamped["binaural_carrier_hz"] == 236.0
+    assert "breath_pattern" not in clamped
+    assert clamped["lab_focus_threshold"] == 55.0
+    assert clamped["game_speed_scale"] == 1.30
+
+    async def _run() -> None:
+        cfg = await api_ai_config({"goal": "deep_alpha_stillness", "provider": "builtin", "enabled": False})
+        assert cfg["config"]["goal"] == "deep_alpha_stillness"
+        dec = await api_ai_step()
+        assert dec["source"] == "builtin"
+        adj = await api_ai_adjust({"binaural_beat_hz": 7.83, "cue": "Test cue", "source": "antigravity_mcp"})
+        assert adj["source"] == "antigravity_mcp"
+        st = await api_ai_status()
+        assert st["decision_seq"] >= 2
+        csv_resp = await api_ai_log_csv()
+        assert "binaural_beat_hz" in csv_resp.body.decode("utf-8")
+
+    asyncio.run(_run())
+
+
+def test_edf_export_and_osc_eeg_decode() -> None:
+    from muse2_studio.bridge import decode_osc_eeg_packet, encode_osc_message
+    from muse2_studio.edf import build_edf_bytes
+
+    edf_bytes = build_edf_bytes([(10.0, -5.0, 2.5, 15.0)] * 300, recording_label="UnitTest")
+    assert len(edf_bytes) == (256 + 4 * 256) + (2 * 4 * 256 * 2)
+    assert edf_bytes[:8] == b"0       "
+
+    pkt = encode_osc_message("/muse/eeg", 12.5, -8.25, 4.0, 19.0)
+    vals = decode_osc_eeg_packet(pkt)
+    assert vals is not None
+    assert abs(vals[0] - 12.5) < 1e-4 and abs(vals[1] + 8.25) < 1e-4
+
+
+def test_antigravity_mcp_server_handshake_and_tools() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    mcp_path = Path(__file__).resolve().parent.parent / "antigravity-plugin" / "mcp" / "brain_museum_mcp.py"
+    spec = importlib.util.spec_from_file_location("brain_museum_mcp", mcp_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    init = mod.handle_request({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert init["result"]["serverInfo"]["name"] == "brain-museum-studio"
+
+    listed = mod.handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    names = {t["name"] for t in listed["result"]["tools"]}
+    assert {
+        "brain_get_telemetry",
+        "brain_set_protocol",
+        "brain_adjust_training",
+        "brain_add_marker",
+        "brain_get_audit_log",
+    }.issubset(names)

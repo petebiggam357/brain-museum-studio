@@ -3,17 +3,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.2--beta-0a84ff?style=for-the-badge" alt="Release v0.1.2-beta"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.3--beta-0a84ff?style=for-the-badge" alt="Release v0.1.3-beta"/></a>
   <a href="https://petebiggam357.github.io/brain-museum-studio/"><img src="https://img.shields.io/badge/demo-Web%20BLE%20Live-bf5af2?style=for-the-badge" alt="Live Web BLE Demo"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%207.4MB%20%7C%20AppImage%20%7C%20macOS%20%7C%20Win-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
-  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-13%20pytest%20%2B%204%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%20Linux%20%7C%20macOS%20%7C%20Win%20%7C%20AppImage-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
+  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-16%20pytest%20%2B%206%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30d158?style=for-the-badge" alt="MIT License"/></a>
 </p>
 
 <p align="center">
   <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — direct Bluetooth LE with zero proprietary SDK wrapper.</strong><br/>
-  256 Hz EEG &amp; PPG HRV • Artifact Gate • 3D Brain • Neuro Lab • 6 Mind Games • Binaural Zen &amp; Matrix Mode • Neuro-Synth + MIDI • Web BLE • OSC / LSL • Personal ML
+  Closed-Loop AI Neuro-Coach • Antigravity MCP Plugin &amp; CLI • Clinical EDF+ • 256 Hz EEG &amp; PPG HRV • Artifact Gate • 3D Brain • 6 Mind Games • Zen, Matrix &amp; Sleep Lab • OSC / LSL • Personal ML
 </p>
 
 <p align="center">
@@ -65,7 +65,9 @@ Grab the latest pre-built native desktop app from [**GitHub Releases**](https://
 
 | Platform | Package | How to Run |
 | :--- | :--- | :--- |
-| **Linux (x64 Native Rust ⚡ 7.4 MB)** | `brain-museum-studio-rust-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` (instant <0.2s launch, zero Python!) |
+| **Linux (x64 Native Rust ⚡ ~7.4 MB)** | `brain-museum-studio-rust-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` (instant <0.2s launch, zero Python!) |
+| **macOS (Apple Silicon Native Rust ⚡)** | `brain-museum-studio-rust-macos-arm64.tar.gz` | Extract & run `./brain-museum-studio` |
+| **Windows (x64 Native Rust ⚡)** | `brain-museum-studio-rust-windows-x64.zip` | Extract & run `brain-museum-studio.exe` |
 | **Linux (x64 AppImage)** | `BrainMuseumStudio-x86_64.AppImage` | `chmod +x BrainMuseumStudio-x86_64.AppImage && ./BrainMuseumStudio-x86_64.AppImage` |
 | **Linux (x64 Archive)** | `brain-museum-studio-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` |
 | **macOS (Apple Silicon)** | `brain-museum-studio-macos-arm64.tar.gz` | Extract & open `brain-museum-studio.app` |
@@ -103,9 +105,9 @@ flowchart LR
 | **2. 3D Interactive Brain** | 60 FPS offline 360° dual-hemisphere cortex, live **Neural Coherence Arcs**, **Frontal Alpha Asymmetry (`AF8 − AF7`)**, scrolling **1–45 Hz Spectrogram Heatmap**, and **Neuro-Pomodoro Deep Work** timer. |
 | **3. Neuro Lab** | 4-Step **Calibration Wizard** & Multi-User Profiles, **Neural Levitation** arena, **Hybrid Gyro+Brain Mind Cursor** (with Focus Clutch & 8°/s anti-drift), **Row-Column BCI Speller**, and opt-in OS control with **`STOP OS (Esc)`**. |
 | **4. Brain Museum Arcade** | **6 playable mind-controlled games** with HiDPI graphics, Web Audio SFX & keyboard fallbacks: *Neuro Runner*, *Alpha Zen Garden*, *Blink Breakout*, *Focus Flight*, *Synapse Invaders*, and *Theta Memory Pulse*. |
-| **5. Zen & Matrix Sanctuary** | **Multi-Stage Stereo Binaural Journeys** (`12→5.5→10 Hz`, etc.), biofeedback weather & chimes, 6 fullscreen Zen scenes, Meditation Journal, plus **Fullscreen Matrix Neurofeedback Mode** (Stillness Bullet-Time, ML State Shift, Focus Lock, 4 glyph sets, optional local **Ollama** narrator). |
-| **6. Studio+** | **Neuro-Synth** (generative brain-to-music + **Web MIDI Out**), **Smart Home** (Home Assistant / Hue webhooks), **2-Headband Co-Meditation Synchrony & Focus Tug-of-War**, and **1200×630 PNG Report Card** exporter. |
-| **7. BCI, OSC / LSL & ML Lab** | Safe/Armed gesture rules (`playerctl`, `xdotool`, OSC, webhooks), **OSC 1.0 UDP** (`127.0.0.1:5000`), optional **LSL Outlet** (`pylsl`), and a **24-Feature Personal Mental State Classifier** with Leave-One-Out accuracy. |
+| **5. Zen, Matrix & Sleep Lab** | **Multi-Stage Stereo Binaural Journeys**, biofeedback weather & chimes, 6 fullscreen Zen scenes, **Fullscreen Matrix Neurofeedback Mode** (optional local Ollama), plus an experimental 30s-epoch **Nap & Sleep Hypnogram** with **Smart Gentle Wake**. |
+| **6. Studio+ & AI Neuro-Coach** | **Closed-Loop Adaptive AI Neuro-Coach** (5 goal protocols + Custom Researcher Prompt, Auto Ollama → Offline Heuristic / OpenAI-Compat, deterministic safety clamps, Audit CSV export), **Antigravity MCP Plugin & `ctl` CLI**, **Neuro-Synth + Web MIDI Out**, Smart Home webhooks, 2-Headband Co-Meditation, & 1200×630 PNG Report Card. |
+| **7. BCI, OSC / LSL & ML Lab** | Safe/Armed gesture rules, **OSC 1.0 UDP Out + External Headset OSC Input** (`:5001` for OpenBCI/Emotiv/LSL-to-OSC), optional **LSL Outlet**, 1-click **Clinical EDF+ Export** (MNE-Python / EEGLAB), and a **24-Feature Personal ML Classifier**. |
 
 <details>
 <summary><strong>🎮 Keyboard Shortcuts, Safety Guardrails & Optional Local Ollama Setup</strong></summary>
@@ -213,7 +215,8 @@ Tuck hair behind your ears, gently moisten the forehead band, wait 3–5 seconds
 - [x] `v0.1.0-beta` — CPU throttling, zombie-free subprocess reaping, cross-platform AppImage/macOS/Windows builds
 - [x] `v0.1.1-beta` — Blink/EMG Artifact Gate, Matrix Neurofeedback Mode, Browser Web BLE streaming, Update Checker & Linux App Menu installer
 - [x] `v0.1.2-beta` — Full Native Rust Core Backend (`btleplug` + `rustfft` + `axum` + `rust-embed`, 7.4 MB single binary, <0.2s startup)
-- [ ] `v0.1.3-beta` — Cross-platform Rust releases (macOS / Windows) + Tauri v2 native window shell & EDF+/BIDS clinical export
+- [x] `v0.1.3-beta` — Closed-Loop AI Neuro-Coach, Antigravity Plugin + MCP Server + `ctl` CLI, Clinical EDF+ Export, Adaptive Flow & Sleep Lab, External OSC Input & Cross-Platform Rust Releases
+- [ ] `v0.1.4-beta` — Tauri v2 native window shell, SQLite longitudinal analytics dashboard, & multi-headset BLE drivers
 - [ ] `v1.0.0` — Production release with signed installers, expanded multi-headset drivers, and full documentation site
 
 ---
@@ -225,12 +228,13 @@ brain-museum-studio/
 ├── docs/
 │   ├── banner.svg                # Hero README banner
 │   └── screenshots/              # Live studio screenshots
-├── rust-backend/                 # Native Rust single-binary backend (7.4 MB, <0.2s launch)
+├── antigravity-plugin/           # Antigravity Plugin + stdio MCP server + neuro-coach skill
+├── rust-backend/                 # Native Rust single-binary backend (~7.4 MB, <0.2s launch)
 │   ├── Cargo.toml
 │   └── src/
-│       ├── protocol.rs · dsp.rs · device.rs · bridge.rs
-│       ├── ml.rs · bci.rs · neuro_lab.rs · profiles.rs · recorder.rs
-│       └── server.rs · main.rs   # Axum + rust-embed + CLI
+│       ├── protocol.rs · dsp.rs · device.rs · bridge.rs · edf.rs
+│       ├── ai_coach.rs · ml.rs · bci.rs · neuro_lab.rs · profiles.rs · recorder.rs
+│       └── server.rs · main.rs   # Axum + rust-embed + `ctl` CLI
 ├── packaging/                    # .desktop, SVG, PNG, ICO desktop assets
 ├── muse2_studio/
 │   ├── protocol.py               # Muse BLE GATT UUIDs & binary packet decoders
