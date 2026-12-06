@@ -1130,6 +1130,8 @@
       if (window.BrainMuseumInsights) window.BrainMuseumInsights.onFrame(frame);
       if (window.BrainMuseumMatrix) window.BrainMuseumMatrix.onFrame(frame);
       if (window.BrainMuseumAI) window.BrainMuseumAI.onFrame(frame);
+      if (window.BrainMuseumFoxWorld) window.BrainMuseumFoxWorld.onFrame(frame);
+      if (window.BrainMuseumTrainer) window.BrainMuseumTrainer.onFrame(frame);
 
       // Update Neuro Lab telemetry
       if (frame.lab) {

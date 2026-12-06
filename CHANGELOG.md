@@ -2,6 +2,15 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.4-beta` — AI-Guided Neuro-Training Programs & Low-Poly 3D Fox Forest Sanctuary 🦊🌲🧠
+
+### New
+- **Low-Poly 3D Fox Forest Sanctuary (`fox_world.js`):** 100% offline, 60 FPS flat-shaded 3D polygon world where you guide an articulated low-poly fox along a serene twilight-to-aurora forest trail. Concentrating on any of 5 glowing forest landmarks (**Ancient Lantern Shrine**, **Lotus Spirit Pond**, **Resonance Crystal Monolith**, **Whispering Wind Arch**, **Starlight Firefly Tree**) charges a 3D resonance tether until the fox interacts with it — blooming the clearing with light particles, harmonic pentatonic chimes, and neuroplasticity pathway rewards.
+- **5 AI-Guided Neuro-Training Programs (`trainer.rs`, `trainer.py`, `trainer.js`):** Dedicated **`Train`** tab with **Calm & Stress Relief** (`Alpha ↑ · High-Beta ↓`), **Mood Uplift / FAA Balance** (`Frontal Alpha Asymmetry ↑`), **Executive Function & Clarity** (`Theta/Beta Ratio ↓ · SMR ↑`), **Deep Rest & Sleep Prep**, and **Peak Flow & Creative Insight**. Includes 60s personal baseline capture, **65–75% auto-shaping operant conditioning**, artifact-gated rewards, Pre/Post 1–5 Check-Ins, AI Session Debrief, and persistent multi-week history (`config/training_history.json`).
+- **Research Biomarkers in Rust & Python DSP (`dsp.rs`, `dsp.py`):** Exposes live **Frontal Alpha Asymmetry (`faa`)**, **Theta/Beta Ratio (`tbr`)**, and **High-Beta (`20–30 Hz`)** in `frame["metrics"]`.
+- **Expanded Antigravity MCP Tools (`brain_museum_mcp.py`):** Added `brain_start_training_program` and `brain_get_training_history` (7 total MCP tools).
+- **Expanded Verification:** **24 automated tests passing** (17 Python `pytest` + 7 Rust `cargo test`).
+
 ## `v0.1.3-beta` — Closed-Loop AI Neuro-Coach, Antigravity MCP Plugin + CLI, Clinical EDF+, Sleep Lab & Cross-Platform Rust 🤖🧠
 
 ### New

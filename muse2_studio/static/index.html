@@ -45,6 +45,10 @@
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 9V3"/><path d="M14 9V3"/><path d="M10 9 4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9"/></svg>
         <span>Neuro Lab</span>
       </button>
+      <button class="seg-tab" data-tab="train" role="tab">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Train</span>
+      </button>
       <button class="seg-tab" data-tab="games" role="tab">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
         <span>Games</span>
@@ -656,6 +660,125 @@
         <p class="muted">
           Watch &amp; listen to the 4-quadrant Cortex Ring, then repeat the musical sequence (Click, 1–4, or Tilt + Blink) for 2× Calm bonus.
         </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB: GUIDED NEURO-TRAINING PROGRAMS & LOW-POLY 3D FOX FOREST SANCTUARY -->
+  <main class="container tab-panel hidden" id="panel-train">
+    <div class="bento-grid">
+      <!-- Hero Card: Low-Poly 3D Fox Forest Sanctuary -->
+      <section class="card span-3">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Mind-Guided 3D Low-Poly Sanctuary · Concentrate on Shrines to Build Pathways</span>
+            <h2>Fox Forest Neuro-Sanctuary</h2>
+          </div>
+          <div class="controls">
+            <span class="pill-chip on mono" id="fox-hud-pathways">Pathways: 0</span>
+            <label class="toggle-pill">
+              <input type="checkbox" id="chk-fox-audio" checked />
+              <span>Harmonic Chimes</span>
+            </label>
+            <button id="btn-fox-fullscreen" class="btn primary small">Fullscreen</button>
+          </div>
+        </div>
+        <div class="med-stage" id="fox-stage" style="height:380px;background:#0d1424">
+          <canvas id="fox-canvas"></canvas>
+          <div class="med-hud-top">
+            <span class="med-glass-pill mono" id="fox-hud-top">FREE ROAM · Calm -- · Focus -- · Pathways 0</span>
+            <button id="btn-fox-exit-full" class="btn tonal small hidden">Exit Fullscreen</button>
+          </div>
+          <div class="med-hud-bottom">
+            <div class="med-cue-text" id="fox-hud-prompt">Guide your fox through the polygon forest · Concentrate on glowing shrines to activate them</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI-Guided Evidence-Inspired Neuro-Training Programs -->
+      <section class="card span-3">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">60s Personal Baseline · 65–75% Auto-Shaping Operant Conditioning · Artifact-Gated</span>
+            <h2>AI-Guided Neuro-Training Programs</h2>
+          </div>
+          <div class="controls">
+            <span class="pill-chip" id="train-phase-badge">IDLE</span>
+            <span class="pill-chip mono" id="train-timer">10:00</span>
+            <button id="btn-train-start" class="btn primary small">Start Guided Program</button>
+            <button id="btn-train-stop" class="btn danger small" disabled>Stop &amp; Save</button>
+          </div>
+        </div>
+        <div class="bento-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin-bottom:10px">
+          <div class="form-col">
+            <label class="field-lbl">Brain Optimization Track</label>
+            <select id="sel-train-program">
+              <option value="calm_stress_relief" selected>Calm &amp; Stress Relief (Alpha ↑ · High-Beta ↓)</option>
+              <option value="mood_uplift_faa">Mood Uplift · FAA Balance (AF8 − AF7 Alpha ↑)</option>
+              <option value="executive_function">Executive Function &amp; Clarity (TBR ↓ · SMR ↑)</option>
+              <option value="deep_rest_sleep">Deep Rest &amp; Sleep Prep (Alpha → Theta)</option>
+              <option value="creative_flow">Peak Flow &amp; Creative Insight (Alpha–Theta)</option>
+            </select>
+            <select id="sel-train-duration">
+              <option value="1">1 min (Quick Demo)</option>
+              <option value="5">5 min (Quick Reset)</option>
+              <option value="10" selected>10 min (Standard)</option>
+              <option value="15">15 min (Deep Practice)</option>
+            </select>
+          </div>
+          <div class="form-col">
+            <label class="field-lbl">Pre-Session Check-In (1–5)</label>
+            <div class="controls">
+              <span class="muted">Calm</span><input id="rng-pre-calm" type="range" min="1" max="5" value="3" style="width:72px" />
+              <span class="muted">Mood</span><input id="rng-pre-mood" type="range" min="1" max="5" value="3" style="width:72px" />
+              <span class="muted">Clarity</span><input id="rng-pre-clarity" type="range" min="1" max="5" value="3" style="width:72px" />
+            </div>
+            <span class="muted mono" id="train-biomarkers-readout">FAA -- · TBR -- · Hi-Beta --%</span>
+          </div>
+          <div class="form-col">
+            <label class="field-lbl">Live Operant Telemetry</label>
+            <span class="mono" id="train-score-readout">Score -- / Target --</span>
+            <span class="muted mono" id="train-reward-readout">Reward --% (Opt 65–75%) · Pathways 0</span>
+          </div>
+        </div>
+        <div class="cockpit-strip">
+          <span id="train-cue-text">Select a training track and click Start Guided Program — or roam freely with your fox above!</span>
+        </div>
+        <p class="muted" id="train-wellness-notice" style="margin-top:8px;font-size:0.78rem">
+          Experimental self-regulation &amp; wellness training (non-medical).
+        </p>
+      </section>
+
+      <!-- Post-Session Check-In & AI Debrief -->
+      <section class="card span-3 hidden" id="train-debrief-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Session Complete · AI Debrief</span>
+            <h2>Post-Session Reflection</h2>
+          </div>
+        </div>
+        <p id="train-debrief-text" style="margin-bottom:10px"></p>
+        <div class="controls" style="flex-wrap:wrap;gap:10px">
+          <span class="muted">Post Calm</span><input id="rng-post-calm" type="range" min="1" max="5" value="4" style="width:74px" />
+          <span class="muted">Mood</span><input id="rng-post-mood" type="range" min="1" max="5" value="4" style="width:74px" />
+          <span class="muted">Clarity</span><input id="rng-post-clarity" type="range" min="1" max="5" value="4" style="width:74px" />
+          <input id="inp-post-note" type="text" placeholder="Optional note..." style="flex:1;min-width:180px" />
+          <button id="btn-train-save-post" class="btn primary small">Save Check-In</button>
+        </div>
+      </section>
+
+      <!-- Multi-Week Training Progress -->
+      <section class="card span-3">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Longitudinal Neuroplasticity Progress</span>
+            <h2>Training History &amp; Optimal Reward Trend</h2>
+          </div>
+        </div>
+        <div class="canvas-shell" style="height:124px">
+          <canvas id="train-history-canvas"></canvas>
+        </div>
+        <ul class="clean-list" id="train-history-list" style="margin-top:10px"></ul>
       </section>
     </div>
   </main>
@@ -1362,6 +1485,8 @@
   <script src="/static/web_ble.js"></script>
   <script src="/static/matrix.js"></script>
   <script src="/static/ai_coach.js"></script>
+  <script src="/static/fox_world.js"></script>
+  <script src="/static/trainer.js"></script>
   <script src="/static/insights.js"></script>
 </body>
 </html>

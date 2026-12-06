@@ -71,6 +71,26 @@ TOOLS: List[Dict[str, Any]] = [
         "description": "Return the recent closed-loop AI/Antigravity intervention audit log and rolling telemetry summary.",
         "inputSchema": {"type": "object", "properties": {}},
     },
+    {
+        "name": "brain_start_training_program",
+        "description": "Launch one of the 5 structured AI-guided neuro-training programs (calm_stress_relief, mood_uplift_faa, executive_function, deep_rest_sleep, creative_flow) with personal baseline and 65-75% auto-shaping.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "program_id": {
+                    "type": "string",
+                    "enum": ["calm_stress_relief", "mood_uplift_faa", "executive_function", "deep_rest_sleep", "creative_flow"],
+                },
+                "duration_min": {"type": "number", "description": "Session length in minutes (1, 5, 10, or 15)"},
+            },
+            "required": ["program_id"],
+        },
+    },
+    {
+        "name": "brain_get_training_history",
+        "description": "Read the user's multi-week neuro-training history, subjective pre/post check-ins, and objective EEG/HRV biomarker deltas.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
 ]
 
 
@@ -100,6 +120,10 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return _http_json("/api/marker", "POST", {"label": str(args.get("label", "Marker"))})
     if name == "brain_get_audit_log":
         return _http_json("/api/ai/status")
+    if name == "brain_start_training_program":
+        return _http_json("/api/trainer/start", "POST", args)
+    if name == "brain_get_training_history":
+        return _http_json("/api/trainer/history")
     return {"error": f"Unknown tool: {name}"}
 
 

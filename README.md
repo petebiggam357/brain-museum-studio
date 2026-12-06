@@ -3,17 +3,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.3--beta-0a84ff?style=for-the-badge" alt="Release v0.1.3-beta"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.4--beta-0a84ff?style=for-the-badge" alt="Release v0.1.4-beta"/></a>
   <a href="https://petebiggam357.github.io/brain-museum-studio/"><img src="https://img.shields.io/badge/demo-Web%20BLE%20Live-bf5af2?style=for-the-badge" alt="Live Web BLE Demo"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%20Linux%20%7C%20macOS%20%7C%20Win%20%7C%20AppImage-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
-  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-16%20pytest%20%2B%206%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
+  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-17%20pytest%20%2B%207%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30d158?style=for-the-badge" alt="MIT License"/></a>
 </p>
 
 <p align="center">
   <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — direct Bluetooth LE with zero proprietary SDK wrapper.</strong><br/>
-  Closed-Loop AI Neuro-Coach • Antigravity MCP Plugin &amp; CLI • Clinical EDF+ • 256 Hz EEG &amp; PPG HRV • Artifact Gate • 3D Brain • 6 Mind Games • Zen, Matrix &amp; Sleep Lab • OSC / LSL • Personal ML
+  Low-Poly 3D Fox Sanctuary • AI-Guided Neuro-Training (FAA · TBR · Calm) • Closed-Loop AI Coach • Antigravity MCP Plugin &amp; CLI • Clinical EDF+ • 256 Hz EEG &amp; PPG HRV • 3D Brain • 6 Mind Games • OSC / LSL
 </p>
 
 <p align="center">
@@ -38,6 +38,8 @@
 | ![Live Monitor](docs/screenshots/monitor.png) | ![3D Interactive Brain](docs/screenshots/brain3d.png) |
 | **Brain Museum Arcade (6 Playable Mind-Controlled Games)** | **Matrix Neurofeedback Mode (Fullscreen · Optional Local Ollama)** |
 | ![Brain Museum Arcade](docs/screenshots/games.png) | ![Matrix Neurofeedback Mode](docs/screenshots/matrix.png) |
+| **Low-Poly 3D Fox Forest Sanctuary & AI-Guided Neuro-Training** | **65–75% Auto-Shaping (FAA · TBR · Calm · Deep Rest · Flow)** |
+| ![Low-Poly 3D Fox Forest Sanctuary](docs/screenshots/fox_sanctuary.png) | `FAA +0.01 · TBR 1.24 · Hi-Beta 7%` — 5 mind-activated glowing forest landmarks |
 
 ---
 
@@ -103,7 +105,7 @@ flowchart LR
 | :--- | :--- |
 | **1. Live Monitor** | 256 Hz 4-ch EEG (`TP9`, `AF7`, `AF8`, `TP10`), **Notch 60/50 Hz**, **1–45 Hz Bandpass**, **Blink/EMG Artifact Gate**, Focus/Calm rings, 5-band FFT, 64 Hz PPG **BPM + HRV (RMSSD ms) + Coherence %**, CSV/JSON Recorder & **`▶ Replay`**. |
 | **2. 3D Interactive Brain** | 60 FPS offline 360° dual-hemisphere cortex, live **Neural Coherence Arcs**, **Frontal Alpha Asymmetry (`AF8 − AF7`)**, scrolling **1–45 Hz Spectrogram Heatmap**, and **Neuro-Pomodoro Deep Work** timer. |
-| **3. Neuro Lab** | 4-Step **Calibration Wizard** & Multi-User Profiles, **Neural Levitation** arena, **Hybrid Gyro+Brain Mind Cursor** (with Focus Clutch & 8°/s anti-drift), **Row-Column BCI Speller**, and opt-in OS control with **`STOP OS (Esc)`**. |
+| **3. Neuro Lab & `Train` (3D Fox Sanctuary)** | **Low-Poly 3D Fox Forest Sanctuary** (guide a polygon fox & activate 5 glowing shrines with your mind), **5 AI-Guided Neuro-Training Programs** (*Calm & Stress Relief*, *Mood Uplift / FAA*, *Executive Function / TBR*, *Deep Rest*, *Creative Flow*) with 65–75% auto-shaping & multi-week history, plus 4-Step Calibration Wizard, Hybrid Mind Cursor, & BCI Speller. |
 | **4. Brain Museum Arcade** | **6 playable mind-controlled games** with HiDPI graphics, Web Audio SFX & keyboard fallbacks: *Neuro Runner*, *Alpha Zen Garden*, *Blink Breakout*, *Focus Flight*, *Synapse Invaders*, and *Theta Memory Pulse*. |
 | **5. Zen, Matrix & Sleep Lab** | **Multi-Stage Stereo Binaural Journeys**, biofeedback weather & chimes, 6 fullscreen Zen scenes, **Fullscreen Matrix Neurofeedback Mode** (optional local Ollama), plus an experimental 30s-epoch **Nap & Sleep Hypnogram** with **Smart Gentle Wake**. |
 | **6. Studio+ & AI Neuro-Coach** | **Closed-Loop Adaptive AI Neuro-Coach** (5 goal protocols + Custom Researcher Prompt, Auto Ollama → Offline Heuristic / OpenAI-Compat, deterministic safety clamps, Audit CSV export), **Antigravity MCP Plugin & `ctl` CLI**, **Neuro-Synth + Web MIDI Out**, Smart Home webhooks, 2-Headband Co-Meditation, & 1200×630 PNG Report Card. |
@@ -216,7 +218,8 @@ Tuck hair behind your ears, gently moisten the forehead band, wait 3–5 seconds
 - [x] `v0.1.1-beta` — Blink/EMG Artifact Gate, Matrix Neurofeedback Mode, Browser Web BLE streaming, Update Checker & Linux App Menu installer
 - [x] `v0.1.2-beta` — Full Native Rust Core Backend (`btleplug` + `rustfft` + `axum` + `rust-embed`, 7.4 MB single binary, <0.2s startup)
 - [x] `v0.1.3-beta` — Closed-Loop AI Neuro-Coach, Antigravity Plugin + MCP Server + `ctl` CLI, Clinical EDF+ Export, Adaptive Flow & Sleep Lab, External OSC Input & Cross-Platform Rust Releases
-- [ ] `v0.1.4-beta` — Tauri v2 native window shell, SQLite longitudinal analytics dashboard, & multi-headset BLE drivers
+- [x] `v0.1.4-beta` — AI-Guided Neuro-Training Programs (Calm/Stress, Mood Uplift FAA, Executive Function TBR, Deep Rest, Creative Flow) + Low-Poly 3D Fox Forest Sanctuary
+- [ ] `v0.1.5-beta` — Tauri v2 native window shell, SQLite longitudinal analytics dashboard, & multi-headset BLE drivers
 - [ ] `v1.0.0` — Production release with signed installers, expanded multi-headset drivers, and full documentation site
 
 ---

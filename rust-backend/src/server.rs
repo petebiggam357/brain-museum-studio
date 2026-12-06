@@ -25,6 +25,7 @@ use crate::neuro_lab::NeuroLabEngine;
 use crate::profiles::ProfileManager;
 use crate::protocol::EEG_CHANNELS;
 use crate::recorder::SessionRecorder;
+use crate::trainer::{CheckIn, NeuroTrainerEngine};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -42,6 +43,7 @@ pub struct AppState {
     pub profiles: Arc<Mutex<ProfileManager>>,
     pub lab: Arc<Mutex<NeuroLabEngine>>,
     pub ai_coach: Arc<Mutex<AiCoachEngine>>,
+    pub trainer: Arc<Mutex<NeuroTrainerEngine>>,
     pub osc_input_stop: Mutex<Option<tokio::sync::watch::Sender<bool>>>,
     pub osc_input_state: Arc<Mutex<(bool, u16, u64)>>,
     pub ws_tx: broadcast::Sender<String>,
@@ -68,6 +70,7 @@ impl AppState {
             profiles: Arc::new(Mutex::new(profiles)),
             lab: Arc::new(Mutex::new(lab)),
             ai_coach: Arc::new(Mutex::new(AiCoachEngine::new())),
+            trainer: Arc::new(Mutex::new(NeuroTrainerEngine::new(data_root.join("config/training_history.json")))),
             osc_input_stop: Mutex::new(None),
             osc_input_state: Arc::new(Mutex::new((false, 5001, 0))),
             ws_tx,
@@ -156,6 +159,8 @@ impl AppState {
                 let rec_status = state.recorder.lock().unwrap().status();
                 let osc_status = state.osc.lock().unwrap().status();
 
+                let trainer_live = state.trainer.lock().unwrap().step(&frame);
+
                 if let Some(obj) = frame.as_object_mut() {
                     obj.insert("device".into(), serde_json::json!(dev_status));
                     obj.insert("recording".into(), rec_status);
@@ -164,6 +169,7 @@ impl AppState {
                     obj.insert("bci_fired".into(), serde_json::json!(bci_fired));
                     obj.insert("lab".into(), lab_state);
                     obj.insert("ai_coach".into(), ai_summary);
+                    obj.insert("trainer".into(), trainer_live);
                 }
 
                 if state.ws_tx.receiver_count() > 0 {
@@ -213,6 +219,13 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/ai/step", post(api_ai_step))
         .route("/api/ai/adjust", post(api_ai_adjust))
         .route("/api/ai/log.csv", get(api_ai_log_csv))
+        // Structured Neuro-Training Programs
+        .route("/api/trainer/status", get(api_trainer_status))
+        .route("/api/trainer/start", post(api_trainer_start))
+        .route("/api/trainer/stop", post(api_trainer_stop))
+        .route("/api/trainer/pathway", post(api_trainer_pathway))
+        .route("/api/trainer/post-checkin", post(api_trainer_post_checkin))
+        .route("/api/trainer/history", get(api_trainer_history))
         // Personal ML
         .route("/api/ml/collect", post(api_ml_collect))
         .route("/api/ml/train", post(api_ml_train))
@@ -282,6 +295,7 @@ async fn api_status(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> 
         "lab": st.lab.lock().unwrap().state_json(0.0),
         "profiles": st.profiles.lock().unwrap().payload(),
         "ai_coach": st.ai_coach.lock().unwrap().status_json(),
+        "trainer": st.trainer.lock().unwrap().status_json(),
         "osc_input": {
             "enabled": st.osc_input_state.lock().unwrap().0,
             "port": st.osc_input_state.lock().unwrap().1,
@@ -1101,4 +1115,49 @@ async fn api_osc_input(
         "port": s.1,
         "packets_received": s.2,
     })))
+}
+
+async fn api_trainer_status(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    Json(st.trainer.lock().unwrap().status_json())
+}
+
+#[derive(Deserialize)]
+struct TrainerStartReq {
+    #[serde(default = "default_prog_id")]
+    program_id: String,
+    #[serde(default = "default_prog_dur")]
+    duration_min: f64,
+    #[serde(default)]
+    pre_checkin: CheckIn,
+}
+fn default_prog_id() -> String { "calm_stress_relief".into() }
+fn default_prog_dur() -> f64 { 10.0 }
+
+async fn api_trainer_start(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<TrainerStartReq>,
+) -> Json<serde_json::Value> {
+    Json(st.trainer.lock().unwrap().start(&req.program_id, req.duration_min, req.pre_checkin))
+}
+
+async fn api_trainer_stop(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    Json(st.trainer.lock().unwrap().stop())
+}
+
+async fn api_trainer_pathway(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    let n = st.trainer.lock().unwrap().record_pathway();
+    Json(serde_json::json!({ "pathways_activated": n }))
+}
+
+async fn api_trainer_post_checkin(
+    State(st): State<Arc<AppState>>,
+    Json(req): Json<CheckIn>,
+) -> Json<serde_json::Value> {
+    Json(st.trainer.lock().unwrap().save_post_checkin(req))
+}
+
+async fn api_trainer_history(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    let tr = st.trainer.lock().unwrap();
+    let start = tr.history.len().saturating_sub(50);
+    Json(serde_json::json!({ "history": &tr.history[start..] }))
 }

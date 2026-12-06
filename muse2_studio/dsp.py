@@ -560,6 +560,18 @@ class SignalProcessor:
         focus_score = round(min(100.0, max(0.0, focus_raw * 55.0)), 1)
         calm_score = round(min(100.0, max(0.0, calm_raw * 60.0)), 1)
 
+        # Research biomarkers: Frontal Alpha Asymmetry (FAA), Theta/Beta Ratio (TBR), High-Beta (20-30 Hz)
+        af7_a = float((self._last_channel_bands.get("AF7") or {}).get("alpha", 0.0))
+        af8_a = float((self._last_channel_bands.get("AF8") or {}).get("alpha", 0.0))
+        faa = round(float(np.log(af8_a + 1.0) - np.log(af7_a + 1.0)), 3)
+        tbr = round(float(theta / max(beta, 1.0)), 2)
+        if len(self._last_spectrum) >= 30:
+            lin = [10.0 ** float(v) for v in self._last_spectrum[:44]]
+            tot_lin = sum(lin) + 1e-12
+            high_beta = round(100.0 * sum(lin[19:30]) / tot_lin, 1)
+        else:
+            high_beta = round(beta * 0.45, 1)
+
         events = [
             {
                 "ts": round(e.timestamp, 3),
@@ -589,6 +601,9 @@ class SignalProcessor:
                 "hrv_rmssd_ms": ppg_metrics["hrv_rmssd_ms"],
                 "hrv_coherence": ppg_metrics["hrv_coherence"],
                 "artifact_pct": self._last_artifact_pct,
+                "faa": faa,
+                "tbr": tbr,
+                "high_beta": high_beta,
                 "battery_pct": self._battery_pct,
             },
             "quality": self.compute_signal_quality(),

@@ -21,7 +21,8 @@ Use this skill whenever the user wants Antigravity to observe live EEG/PPG/HRV t
    - Call `brain_adjust_training` with small, smooth parameter deltas and always include a concise `cue` (<=12 words) and scientific `reasoning` so the audit log stays transparent.
    - Server-side safety clamps enforce: Binaural Beat `1.5–40 Hz` (`±2.5 Hz`/step), Carrier `130–432 Hz` (`±20 Hz`/step), Focus Threshold `20–80` (`±5`/step), and Game Speed `0.75–1.30`.
 
-4. **Review & Export:**
+4. **Launch Structured Programs & Track Multi-Week Progress:**
+   - Call `brain_get_training_history` to review the user's recent multi-week deltas (`FAA`, `TBR`, `High-Beta`, `HRV`) and subjective check-ins, then call `brain_start_training_program(program_id, duration_min)` to launch the best next track (`calm_stress_relief`, `mood_uplift_faa`, `executive_function`, `deep_rest_sleep`, or `creative_flow`).
    - Call `brain_get_audit_log` at the end of a session to summarize telemetry progress and remind the user they can export both the **AI Audit CSV** (`/api/ai/log.csv`) and **Clinical EDF+** recording (`/api/recordings/<file>/edf`).
 
 ## Scientific Grounding Guardrail

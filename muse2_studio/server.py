@@ -28,6 +28,7 @@ from .ml import PersonalStateClassifier
 from .neuro_lab import NeuroLabEngine
 from .profiles import ProfileManager
 from .recorder import SessionRecorder
+from .trainer import NeuroTrainerEngine
 
 if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
     # PyInstaller standalone binary paths
@@ -56,6 +57,7 @@ neuro_lab.calm_baseline = float(_active_prof["calm_baseline"])
 neuro_lab.focus_threshold = float(_active_prof["focus_threshold"])
 neuro_lab.calibrated = bool(_active_prof["calibrated"])
 ai_coach = AiCoachEngine()
+neuro_trainer = NeuroTrainerEngine(CONFIG_DIR / "training_history.json")
 device = MuseDeviceManager(dsp=dsp, on_eeg_raw=recorder.write_eeg)
 _osc_in_task: asyncio.Task[None] | None = None
 _osc_in_state: Dict[str, Any] = {"enabled": False, "port": 5001, "packets_received": 0}
@@ -215,6 +217,7 @@ async def _broadcast_loop() -> None:
             "latest_decision": ai_coach.latest_decision,
             "actuators": ai_coach.current_actuators,
         }
+        frame["trainer"] = neuro_trainer.step(frame)
 
         if not ws_clients:
             continue
@@ -269,6 +272,7 @@ async def api_status() -> Dict[str, Any]:
         "lab": neuro_lab.status(),
         "profiles": profile_manager.status(),
         "ai_coach": ai_coach.status(),
+        "trainer": neuro_trainer.status(),
     }
 
 
@@ -699,6 +703,41 @@ async def api_ai_log_csv() -> PlainTextResponse:
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="brain_museum_ai_audit.csv"'},
     )
+
+
+# --- Structured Neuro-Training Programs ---
+@app.get("/api/trainer/status")
+async def api_trainer_status() -> Dict[str, Any]:
+    return neuro_trainer.status()
+
+
+@app.post("/api/trainer/start")
+async def api_trainer_start(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return neuro_trainer.start(
+        program_id=str(payload.get("program_id") or "calm_stress_relief"),
+        duration_min=float(payload.get("duration_min") or 10.0),
+        pre_checkin=payload.get("pre_checkin"),
+    )
+
+
+@app.post("/api/trainer/stop")
+async def api_trainer_stop() -> Dict[str, Any]:
+    return neuro_trainer.stop()
+
+
+@app.post("/api/trainer/pathway")
+async def api_trainer_pathway() -> Dict[str, Any]:
+    return neuro_trainer.record_pathway()
+
+
+@app.post("/api/trainer/post-checkin")
+async def api_trainer_post_checkin(payload: Dict[str, Any]) -> Dict[str, Any]:
+    return neuro_trainer.save_post_checkin(payload)
+
+
+@app.get("/api/trainer/history")
+async def api_trainer_history() -> Dict[str, Any]:
+    return {"history": neuro_trainer.history[-50:]}
 
 
 # --- Clinical EDF+ Recording Export ---

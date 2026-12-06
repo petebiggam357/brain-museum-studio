@@ -12,6 +12,7 @@ mod profiles;
 mod protocol;
 mod recorder;
 mod server;
+mod trainer;
 
 use std::net::TcpListener;
 use std::path::PathBuf;
@@ -315,5 +316,26 @@ mod tests {
         let data_size = 2 * 4 * 256 * 2;
         assert_eq!(bytes.len(), header_size + data_size);
         assert_eq!(&bytes[0..8], b"0       ");
+    }
+
+    #[test]
+    fn test_trainer_biomarker_scoring_and_history() {
+        let tmp = std::env::temp_dir().join("bms_rust_trainer_test.json");
+        let _ = std::fs::remove_file(&tmp);
+        let mut tr = trainer::NeuroTrainerEngine::new(tmp.clone());
+        tr.start("mood_uplift_faa", 1.0, trainer::CheckIn::default());
+        assert_eq!(tr.phase, "baseline");
+        let sample_frame = serde_json::json!({
+            "metrics": { "faa": 0.25, "tbr": 0.9, "high_beta": 12.0, "focus": 65.0, "calm": 72.0, "hrv_coherence": 75.0, "artifact_pct": 0.0 },
+            "bands": { "relative": { "alpha": 38.0, "theta": 20.0, "beta": 22.0, "delta": 14.0, "gamma": 6.0 } }
+        });
+        let live = tr.step(&sample_frame);
+        assert!(live["live_score"].as_f64().unwrap() > 60.0);
+        tr.record_pathway();
+        tr.stop();
+        assert_eq!(tr.phase, "complete");
+        assert_eq!(tr.history.len(), 1);
+        assert_eq!(tr.history[0].pathways_activated, 1);
+        let _ = std::fs::remove_file(&tmp);
     }
 }

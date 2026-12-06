@@ -127,4 +127,39 @@ def test_antigravity_mcp_server_handshake_and_tools() -> None:
         "brain_adjust_training",
         "brain_add_marker",
         "brain_get_audit_log",
+        "brain_start_training_program",
+        "brain_get_training_history",
     }.issubset(names)
+
+
+def test_neuro_trainer_biomarkers_and_lifecycle() -> None:
+    from muse2_studio.server import (
+        api_trainer_history,
+        api_trainer_pathway,
+        api_trainer_post_checkin,
+        api_trainer_start,
+        api_trainer_status,
+        api_trainer_stop,
+    )
+
+    dsp = SignalProcessor()
+    t = np.arange(512) / EEG_SAMPLE_RATE
+    for ch, amp in (("TP9", 18.0), ("AF7", 14.0), ("AF8", 30.0), ("TP10", 20.0)):
+        dsp.push_eeg(ch, (amp * np.sin(2 * math.pi * 10.0 * t)).tolist())
+    frame = dsp.drain_frame()
+    assert "faa" in frame["metrics"] and "tbr" in frame["metrics"] and "high_beta" in frame["metrics"]
+
+    async def _run() -> None:
+        st = await api_trainer_start({"program_id": "mood_uplift_faa", "duration_min": 1.0})
+        assert st["live"]["phase"] == "baseline"
+        pw = await api_trainer_pathway()
+        assert pw["pathways_activated"] >= 1
+        stopped = await api_trainer_stop()
+        assert stopped["live"]["phase"] == "complete"
+        await api_trainer_post_checkin({"calm": 5, "mood": 5, "clarity": 4, "note": "Great focus"})
+        hist = await api_trainer_history()
+        assert len(hist["history"]) >= 1
+        st2 = await api_trainer_status()
+        assert len(st2["programs"]) == 5
+
+    asyncio.run(_run())

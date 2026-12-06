@@ -709,6 +709,20 @@ impl SignalProcessor {
         let focus = ((beta / (alpha + theta + 1.0)) * 65.0).clamp(0.0, 100.0);
         let calm = ((alpha / (beta + 5.0)) * 55.0).clamp(0.0, 100.0);
 
+        // Research biomarkers: Frontal Alpha Asymmetry (FAA), Theta/Beta Ratio (TBR), High-Beta (20-30 Hz)
+        let af7_a = self.latest_per_channel.get("AF7").and_then(|m| m.get("alpha")).copied().unwrap_or(0.0);
+        let af8_a = self.latest_per_channel.get("AF8").and_then(|m| m.get("alpha")).copied().unwrap_or(0.0);
+        let faa = (((af8_a + 1.0).ln() - (af7_a + 1.0).ln()) * 1000.0).round() / 1000.0;
+        let tbr = ((theta / beta.max(1.0)) * 100.0).round() / 100.0;
+        let high_beta = if self.latest_spectrum.len() >= 30 {
+            let lin: Vec<f64> = self.latest_spectrum[..44].iter().map(|&v| 10.0_f64.powf(v)).collect();
+            let tot: f64 = lin.iter().sum::<f64>() + 1e-12;
+            let hb: f64 = lin[19..30].iter().sum();
+            ((100.0 * hb / tot) * 10.0).round() / 10.0
+        } else {
+            ((beta * 0.45) * 10.0).round() / 10.0
+        };
+
         let mut eeg_out = serde_json::Map::new();
         for ch in EEG_CHANNELS {
             let chunk = std::mem::take(self.eeg_pending.get_mut(ch).unwrap());
@@ -740,6 +754,9 @@ impl SignalProcessor {
                 "hrv_coherence": self.latest_hrv_coherence,
                 "battery_pct": self.battery_pct,
                 "artifact_pct": self.latest_artifact_pct,
+                "faa": faa,
+                "tbr": tbr,
+                "high_beta": high_beta,
             },
             "imu": {
                 "accel": [self.accel.0, self.accel.1, self.accel.2],
