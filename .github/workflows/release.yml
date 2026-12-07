@@ -178,6 +178,25 @@ jobs:
         run: |
           mkdir -p release_assets
           tar -czf "release_assets/${{ matrix.artifact }}.tar.gz" -C rust-backend/target/release brain-museum-studio
+      - name: Package tiny Rust AppImage (Linux)
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          mkdir -p RustAppDir/usr/bin RustAppDir/usr/share/icons/hicolor/256x256/apps
+          cp rust-backend/target/release/brain-museum-studio RustAppDir/usr/bin/brain-museum-studio
+          chmod +x RustAppDir/usr/bin/brain-museum-studio
+          cp packaging/brain-museum-studio.desktop RustAppDir/brain-museum-studio.desktop
+          cp packaging/brain-museum-studio.png RustAppDir/brain-museum-studio.png
+          cp packaging/brain-museum-studio.png RustAppDir/usr/share/icons/hicolor/256x256/apps/brain-museum-studio.png
+          ln -sf brain-museum-studio.png RustAppDir/.DirIcon
+          cat <<'EOF' > RustAppDir/AppRun
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "${0}")")"
+          exec "${HERE}/usr/bin/brain-museum-studio" "$@"
+          EOF
+          chmod +x RustAppDir/AppRun
+          curl -fsSL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool RustAppDir "release_assets/BrainMuseumStudio-Rust-x86_64.AppImage"
       - name: Package Rust archive (Windows)
         if: matrix.archive == 'zip'
         shell: pwsh

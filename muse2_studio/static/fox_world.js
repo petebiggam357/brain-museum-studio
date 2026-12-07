@@ -17,6 +17,8 @@
     btnFull: document.getElementById("btn-fox-fullscreen"),
     btnExitFull: document.getElementById("btn-fox-exit-full"),
     chkAudio: document.getElementById("chk-fox-audio"),
+    selBiome: document.getElementById("sel-fox-biome"),
+    shrinePills: document.getElementById("fox-shrine-pills"),
     hudTop: document.getElementById("fox-hud-top"),
     hudPrompt: document.getElementById("fox-hud-prompt"),
     hudPathways: document.getElementById("fox-hud-pathways"),
@@ -87,17 +89,58 @@
     hopVy: 0,
     earPerk: 0,
     yaw: 0,
+    headYaw: 0,
   };
 
+  let clickedTargetX = null;
+  let clickedTargetExpiry = 0;
+
   const LANDMARKS = [
-    { id: "shrine",  name: "Ancient Lantern Shrine",    program: "executive_function", x: -3.2, z: 22,  color: [255, 184, 77],  glow: "#ffb84d", charge: 0, activated: false, cooldown: 0 },
-    { id: "pond",    name: "Lotus Spirit Pond",         program: "calm_stress_relief", x:  3.4, z: 48,  color: [48, 213, 200],  glow: "#30d5c8", charge: 0, activated: false, cooldown: 0 },
-    { id: "crystal", name: "Resonance Crystal Monolith",program: "mood_uplift_faa",    x: -3.0, z: 76,  color: [244, 114, 182], glow: "#f472b6", charge: 0, activated: false, cooldown: 0 },
-    { id: "arch",    name: "Whispering Wind Arch",      program: "deep_rest_sleep",    x:  0.0, z: 104, color: [251, 146, 60],  glow: "#fb923c", charge: 0, activated: false, cooldown: 0 },
-    { id: "tree",    name: "Starlight Firefly Tree",    program: "creative_flow",      x:  3.2, z: 132, color: [167, 139, 250], glow: "#a78bfa", charge: 0, activated: false, cooldown: 0 },
+    { id: "shrine",  short: "Shrine",  name: "Ancient Lantern Shrine",    program: "executive_function", x: -3.2, z: 22,  color: [255, 184, 77],  glow: "#ffb84d", charge: 0, activated: false, cooldown: 0 },
+    { id: "pond",    short: "Pond",    name: "Lotus Spirit Pond",         program: "calm_stress_relief", x:  3.4, z: 48,  color: [48, 213, 200],  glow: "#30d5c8", charge: 0, activated: false, cooldown: 0 },
+    { id: "crystal", short: "Crystal", name: "Resonance Crystal Monolith",program: "mood_uplift_faa",    x: -3.0, z: 76,  color: [244, 114, 182], glow: "#f472b6", charge: 0, activated: false, cooldown: 0 },
+    { id: "arch",    short: "Arch",    name: "Whispering Wind Arch",      program: "deep_rest_sleep",    x:  0.0, z: 104, color: [251, 146, 60],  glow: "#fb923c", charge: 0, activated: false, cooldown: 0 },
+    { id: "tree",    short: "Tree",    name: "Starlight Firefly Tree",    program: "creative_flow",      x:  3.2, z: 132, color: [167, 139, 250], glow: "#a78bfa", charge: 0, activated: false, cooldown: 0 },
   ];
   const LOOP_LEN = 152;
   let pathwaysActivated = 0;
+  let lastScreenLandmarks = [];
+
+  function renderShrinePills() {
+    if (!ui.shrinePills) return;
+    ui.shrinePills.innerHTML = LANDMARKS.map((lm) => {
+      const cls = lm.activated ? "shrine-pill awake" : "shrine-pill";
+      return `<span class="${cls}" title="${lm.name}" style="--shrine-col:${lm.glow}"><span class="shrine-dot"></span>${lm.short}</span>`;
+    }).join("");
+  }
+  renderShrinePills();
+
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    // Pick closest visible projected landmark within 85px, otherwise steer toward click side
+    let chosen = null;
+    let bestD = 85;
+    for (const item of lastScreenLandmarks) {
+      const d = Math.hypot(item.sx - cx, item.sy - cy);
+      if (d < bestD) {
+        bestD = d;
+        chosen = item.lm;
+      }
+    }
+    if (chosen) {
+      activeLandmark = chosen;
+      clickedTargetX = chosen.x * 0.65;
+      clickedTargetExpiry = performance.now() + 4500;
+      chosen.cooldown = 0;
+      chosen.charge = Math.max(chosen.charge, 0.08);
+    } else {
+      const normX = (cx / Math.max(1, rect.width)) * 2 - 1;
+      clickedTargetX = Math.max(-4.2, Math.min(4.2, normX * 4.2));
+      clickedTargetExpiry = performance.now() + 2600;
+    }
+  });
 
   // Procedurally scattered low-poly pine trees & boulders along the trail
   const trees = [];
@@ -271,8 +314,10 @@
       }
     }
 
-    // Gentle path-assist toward landmark when user isn't manually steering
-    if (steer === 0 && activeLandmark && activeLandmark.cooldown <= 0) {
+    // Gentle path-assist toward clicked target or landmark when user isn't manually steering
+    if (steer === 0 && clickedTargetX !== null && performance.now() < clickedTargetExpiry) {
+      steer = Math.max(-0.7, Math.min(0.7, (clickedTargetX - fox.x) * 0.6));
+    } else if (steer === 0 && activeLandmark && activeLandmark.cooldown <= 0) {
       const targetX = activeLandmark.x * 0.55;
       steer = Math.max(-0.55, Math.min(0.55, (targetX - fox.x) * 0.45));
     }
@@ -286,6 +331,13 @@
     fox.z = (fox.z + baseSpeed * dt) % LOOP_LEN;
     fox.walkPhase += dt * baseSpeed * 3.8;
     fox.earPerk += ((concentrating ? 1 : 0) - fox.earPerk) * Math.min(1, dt * 6);
+
+    // Fox head turns gently toward active charging landmark
+    let desiredHeadYaw = fox.yaw;
+    if (isCharging && activeLandmark && concentrating) {
+      desiredHeadYaw = Math.max(-0.55, Math.min(0.55, (activeLandmark.x - fox.x) * 0.14));
+    }
+    fox.headYaw += (desiredHeadYaw - fox.headYaw) * Math.min(1, dt * 5);
 
     // Hop physics
     fox.hopY += fox.hopVy * dt;
@@ -304,6 +356,7 @@
           fox.hopVy = 4.6;
           emitBloom(activeLandmark.x, 1.8, activeLandmark.z, activeLandmark.glow);
           playBloomChord();
+          renderShrinePills();
           fetch("/api/trainer/pathway", { method: "POST" }).catch(() => {});
           if (ui.hudPathways) ui.hudPathways.textContent = `Pathways: ${pathwaysActivated}`;
         }
@@ -341,17 +394,56 @@
     }
   }
 
+  function resolveBiome(calmNorm) {
+    const pick = ui.selBiome?.value || "auto";
+    if (pick !== "auto") return pick;
+    if (calmNorm >= 0.65 || pathwaysActivated >= 2) return "aurora";
+    if (calmNorm >= 0.42) return "dawn";
+    return "twilight";
+  }
+
   function draw() {
     const { ctx, w, h } = prep();
     const calmNorm = Math.min(1, bci.calm / 85);
+    const biome = resolveBiome(calmNorm);
 
-    // 1. Atmospheric Calming Sky Gradient (Twilight Indigo -> Warm Golden Rose -> Aurora Teal as Calm rises)
+    // 1. Dynamic Biome Sky Gradient
+    const palettes = {
+      twilight: ["#111428", "#2d2546", "#6b4761"],
+      dawn:     ["#141e38", "#3a4d6b", "#c07d6d"],
+      aurora:   ["#071426", "#113247", "#235c6b"],
+      sunset:   ["#1a1026", "#542a4e", "#b55d52"],
+    };
+    const [s0, s1, s2] = palettes[biome] || palettes.twilight;
     const sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
-    sky.addColorStop(0, calmNorm > 0.55 ? "#0b192c" : "#111428");
-    sky.addColorStop(0.55, calmNorm > 0.55 ? "#1b3a4b" : "#2d2546");
-    sky.addColorStop(1, calmNorm > 0.55 ? "#386675" : "#6b4761");
+    sky.addColorStop(0, s0);
+    sky.addColorStop(0.55, s1);
+    sky.addColorStop(1, s2);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
+
+    // Animated Aurora Borealis ribbons in Aurora biome or high Calm
+    if (biome === "aurora" || calmNorm >= 0.60) {
+      ctx.save();
+      const auroraAlpha = biome === "aurora" ? 0.34 : (calmNorm - 0.55) * 0.65;
+      for (let band = 0; band < 2; band++) {
+        const grad = ctx.createLinearGradient(0, h * 0.05, 0, h * 0.42);
+        grad.addColorStop(0, `rgba(48, 213, 200, ${auroraAlpha.toFixed(2)})`);
+        grad.addColorStop(0.5, `rgba(94, 234, 212, ${(auroraAlpha * 0.7).toFixed(2)})`);
+        grad.addColorStop(1, "rgba(167, 139, 250, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.42);
+        for (let x = 0; x <= w + 40; x += 36) {
+          const wave = Math.sin(x * 0.011 + tGlobal * (0.55 + band * 0.25) + band * 2.0) * 26;
+          ctx.lineTo(x, h * (0.12 + band * 0.06) + wave);
+        }
+        ctx.lineTo(w, h * 0.42);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
 
     // Soft glowing moon / sun orb
     const moonX = w * 0.76, moonY = h * 0.22;
@@ -412,14 +504,14 @@
       return [w * 0.5 + (rx / rz) * fov, horizonY - (ry / rz) * fov, rz];
     };
 
-    // Winding Low-Poly Trail Strips
+    // Winding Low-Poly Trail Strips & Shimmering Creek alongside trail
     for (let seg = 1; seg < 24; seg++) {
       const z0 = camZ + seg * 2.4;
       const z1 = z0 + 2.4;
+      const fade = Math.max(0, 1 - seg / 24);
       const p0 = project([-1.7, 0.01, z0]), p1 = project([1.7, 0.01, z0]);
       const p2 = project([1.7, 0.01, z1]), p3 = project([-1.7, 0.01, z1]);
       if (p0 && p1 && p2 && p3) {
-        const fade = Math.max(0, 1 - seg / 24);
         ctx.fillStyle = seg % 2 === 0
           ? `rgba(42, 74, 72, ${(0.55 * fade).toFixed(2)})`
           : `rgba(52, 86, 80, ${(0.50 * fade).toFixed(2)})`;
@@ -427,6 +519,35 @@
         ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
         ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
         ctx.closePath(); ctx.fill();
+      }
+
+      // Shimmering Low-Poly Forest Creek (meanders gently on the right flank)
+      const cx0 = 4.6 + Math.sin(z0 * 0.09) * 0.9;
+      const cx1 = 4.6 + Math.sin(z1 * 0.09) * 0.9;
+      const w0 = project([cx0 - 1.0, 0.02, z0]), w1 = project([cx0 + 1.0, 0.02, z0]);
+      const w2 = project([cx1 + 1.0, 0.02, z1]), w3 = project([cx1 - 1.0, 0.02, z1]);
+      if (w0 && w1 && w2 && w3) {
+        const shim = 0.08 * Math.sin(tGlobal * 3.0 + seg * 0.8);
+        ctx.fillStyle = `rgba(48, 196, 205, ${((0.36 + shim) * fade).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.moveTo(w0[0], w0[1]); ctx.lineTo(w1[0], w1[1]);
+        ctx.lineTo(w2[0], w2[1]); ctx.lineTo(w3[0], w3[1]);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // Glowing Foot-Aura beneath Fox during concentration / reward
+    if ((bci.trainerActive && bci.inReward) || (activeLandmark && activeLandmark.charge > 0.02)) {
+      const auraProj = project([fox.x, 0.03, fox.z]);
+      if (auraProj) {
+        const rX = 34 + Math.sin(tGlobal * 4) * 4;
+        const gAura = ctx.createRadialGradient(auraProj[0], auraProj[1], 4, auraProj[0], auraProj[1], rX);
+        gAura.addColorStop(0, "rgba(48, 213, 200, 0.55)");
+        gAura.addColorStop(1, "rgba(48, 213, 200, 0)");
+        ctx.fillStyle = gAura;
+        ctx.beginPath();
+        ctx.ellipse(auraProj[0], auraProj[1], rX, rX * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
@@ -453,8 +574,23 @@
       addPyramid(polys, b.x, 0, camZ + dz, b.r * 1.2, b.r * 0.95, 5, [86, 98, 108]);
     }
 
+    // Wooden Low-Poly Footbridge over the Creek (placed near z = 64 & z = 140)
+    for (const bz of [64, 140]) {
+      const dz = wrapDz(bz, camZ);
+      if (dz > 1.5 && dz < 52) {
+        const wz = camZ + dz;
+        const bcx = 4.6 + Math.sin(bz * 0.09) * 0.9;
+        addBox(polys, bcx, 0.16, wz, 2.6, 0.16, 1.45, [132, 92, 62], 0.05);
+        addBox(polys, bcx - 1.15, 0.45, wz - 0.62, 0.14, 0.62, 0.14, [104, 72, 48]);
+        addBox(polys, bcx + 1.15, 0.45, wz - 0.62, 0.14, 0.62, 0.14, [104, 72, 48]);
+        addBox(polys, bcx - 1.15, 0.45, wz + 0.62, 0.14, 0.62, 0.14, [104, 72, 48]);
+        addBox(polys, bcx + 1.15, 0.45, wz + 0.62, 0.14, 0.62, 0.14, [104, 72, 48]);
+      }
+    }
+
     // 5 Interactive Mind-Activated Forest Landmarks
     let tetherTargetScreen = null;
+    lastScreenLandmarks = [];
     for (const lm of LANDMARKS) {
       const dz = wrapDz(lm.z, camZ);
       if (dz < 1.2 || dz > 56) continue;
@@ -467,9 +603,12 @@
       // Floating faceted crystal / shrine top
       addOctahedron(polys, lm.x, 2.0 + bob, wz, 0.78, 1.25, lm.color, tGlobal * (0.8 + lm.charge * 2.5), boost);
 
-      if (lm === activeLandmark && dz < 14) {
-        const sp = project([lm.x, 2.0 + bob, wz]);
-        if (sp) tetherTargetScreen = { sp, lm };
+      const sp = project([lm.x, 2.0 + bob, wz]);
+      if (sp) {
+        lastScreenLandmarks.push({ sx: sp[0], sy: sp[1], lm });
+        if (lm === activeLandmark && dz < 14) {
+          tetherTargetScreen = { sp, lm };
+        }
       }
     }
 
@@ -484,10 +623,10 @@
     // Torso & Chest
     addBox(polys, fox.x, 0.72 + fy, fz, 0.56, 0.48, 1.15, orange, fox.yaw, 0.08);
     addBox(polys, fox.x, 0.66 + fy, fz + 0.46, 0.46, 0.36, 0.32, cream, fox.yaw, 0.05);
-    // Head + Snout
-    addBox(polys, fox.x, 1.06 + fy, fz + 0.66, 0.46, 0.38, 0.48, orange, fox.yaw, 0.12);
-    addBox(polys, fox.x, 0.98 + fy, fz + 0.96, 0.24, 0.18, 0.28, cream, fox.yaw, 0.1);
-    addBox(polys, fox.x, 1.00 + fy, fz + 1.11, 0.10, 0.09, 0.08, dark, fox.yaw);
+    // Head + Snout (rotates gently toward active landmark)
+    addBox(polys, fox.x, 1.06 + fy, fz + 0.66, 0.46, 0.38, 0.48, orange, fox.headYaw, 0.12);
+    addBox(polys, fox.x, 0.98 + fy, fz + 0.96, 0.24, 0.18, 0.28, cream, fox.headYaw, 0.1);
+    addBox(polys, fox.x, 1.00 + fy, fz + 1.11, 0.10, 0.09, 0.08, dark, fox.headYaw);
     // Perking Pointed Ears
     const earH = 0.34 + fox.earPerk * 0.12;
     addPyramid(polys, fox.x - 0.15, 1.22 + fy, fz + 0.62, 0.11, earH, 4, orange, 0.14);

@@ -15,6 +15,7 @@ use serde::Deserialize;
 use tokio::sync::broadcast;
 
 use crate::ai_coach::{call_llm_provider, AdaptiveAction, AiCoachEngine, TelemetrySample};
+use crate::analytics::{build_overview, render_printable_report_html};
 use crate::bci::{BciEngine, BciRule};
 use crate::bridge::{decode_osc_eeg_packet, OscBridge};
 use crate::device::MuseDeviceManager;
@@ -226,6 +227,9 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/trainer/pathway", post(api_trainer_pathway))
         .route("/api/trainer/post-checkin", post(api_trainer_post_checkin))
         .route("/api/trainer/history", get(api_trainer_history))
+        // Longitudinal Analytics & Printable Report
+        .route("/api/analytics/overview", get(api_analytics_overview))
+        .route("/api/analytics/report.html", get(api_analytics_report))
         // Personal ML
         .route("/api/ml/collect", post(api_ml_collect))
         .route("/api/ml/train", post(api_ml_train))
@@ -237,10 +241,12 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/lab/click", post(api_lab_click))
         .route("/api/lab/type", post(api_lab_type))
         .route("/api/lab/emergency-stop", post(api_lab_emergency_stop))
-        // Profiles
+        // Profiles (with Python-parity route aliases)
         .route("/api/profiles", get(api_profiles_get).post(api_profiles_create))
+        .route("/api/profiles/create", post(api_profiles_create))
         .route("/api/profiles/select", post(api_profiles_select))
         .route("/api/profiles/calibration", post(api_profiles_calibration))
+        .route("/api/profiles/calibrate", post(api_profiles_calibration))
         // Smart Home, Matrix Narrator & System
         .route("/api/home/webhook", post(api_home_webhook))
         .route("/api/matrix/narrate", post(api_matrix_narrate))
@@ -715,6 +721,7 @@ async fn api_profiles_create(
 
 #[derive(Deserialize)]
 struct ProfileSelectReq {
+    #[serde(alias = "profile_id")]
     id: String,
 }
 
@@ -1160,4 +1167,18 @@ async fn api_trainer_history(State(st): State<Arc<AppState>>) -> Json<serde_json
     let tr = st.trainer.lock().unwrap();
     let start = tr.history.len().saturating_sub(50);
     Json(serde_json::json!({ "history": &tr.history[start..] }))
+}
+
+async fn api_analytics_overview(State(st): State<Arc<AppState>>) -> Json<serde_json::Value> {
+    let history = st.trainer.lock().unwrap().history.clone();
+    let recs = st.recorder.lock().unwrap().list();
+    let ov = build_overview(&history, &recs);
+    Json(serde_json::json!(ov))
+}
+
+async fn api_analytics_report(State(st): State<Arc<AppState>>) -> Response {
+    let history = st.trainer.lock().unwrap().history.clone();
+    let recs = st.recorder.lock().unwrap().list();
+    let ov = build_overview(&history, &recs);
+    Html(render_printable_report_html(&ov)).into_response()
 }

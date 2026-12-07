@@ -3,17 +3,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.4--beta-0a84ff?style=for-the-badge" alt="Release v0.1.4-beta"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.5--beta-0a84ff?style=for-the-badge" alt="Release v0.1.5-beta"/></a>
   <a href="https://petebiggam357.github.io/brain-museum-studio/"><img src="https://img.shields.io/badge/demo-Web%20BLE%20Live-bf5af2?style=for-the-badge" alt="Live Web BLE Demo"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%20Linux%20%7C%20macOS%20%7C%20Win%20%7C%20AppImage-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
-  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-17%20pytest%20%2B%207%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%20AppImage%20%7C%20macOS%20%7C%20Win%20%7C%20PyQt6-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
+  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-18%20pytest%20%2B%208%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30d158?style=for-the-badge" alt="MIT License"/></a>
 </p>
 
 <p align="center">
-  <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — direct Bluetooth LE with zero proprietary SDK wrapper.</strong><br/>
-  Low-Poly 3D Fox Sanctuary • AI-Guided Neuro-Training (FAA · TBR · Calm) • Closed-Loop AI Coach • Antigravity MCP Plugin &amp; CLI • Clinical EDF+ • 256 Hz EEG &amp; PPG HRV • 3D Brain • 6 Mind Games • OSC / LSL
+  <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — Guided simplicity on the surface, neuroscientist depth underneath.</strong><br/>
+  Welcome Onboarding &amp; Guided/Pro Modes • Low-Poly 3D Fox Forest (Aurora + Creek) • AI-Guided Neuro-Training &amp; Printable PDF Reports • Closed-Loop AI Coach • Antigravity MCP &amp; CLI • Clinical EDF+
 </p>
 
 <p align="center">
@@ -38,8 +38,8 @@
 | ![Live Monitor](docs/screenshots/monitor.png) | ![3D Interactive Brain](docs/screenshots/brain3d.png) |
 | **Brain Museum Arcade (6 Playable Mind-Controlled Games)** | **Matrix Neurofeedback Mode (Fullscreen · Optional Local Ollama)** |
 | ![Brain Museum Arcade](docs/screenshots/games.png) | ![Matrix Neurofeedback Mode](docs/screenshots/matrix.png) |
-| **Low-Poly 3D Fox Forest Sanctuary & AI-Guided Neuro-Training** | **65–75% Auto-Shaping (FAA · TBR · Calm · Deep Rest · Flow)** |
-| ![Low-Poly 3D Fox Forest Sanctuary](docs/screenshots/fox_sanctuary.png) | `FAA +0.01 · TBR 1.24 · Hi-Beta 7%` — 5 mind-activated glowing forest landmarks |
+| **First-Run Guided Onboarding & Workspace Switcher** | **Upgraded 3D Fox Sanctuary (Aurora Sky · Creek · Click-to-Focus)** |
+| ![First-Run Welcome Onboarding](docs/screenshots/welcome_onboarding.png) | ![Low-Poly 3D Fox Forest Sanctuary](docs/screenshots/fox_sanctuary.png) |
 
 ---
 
@@ -67,7 +67,8 @@ Grab the latest pre-built native desktop app from [**GitHub Releases**](https://
 
 | Platform | Package | How to Run |
 | :--- | :--- | :--- |
-| **Linux (x64 Native Rust ⚡ ~7.4 MB)** | `brain-museum-studio-rust-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` (instant <0.2s launch, zero Python!) |
+| **Linux (x64 Tiny Rust AppImage ⚡ ~8 MB)** | `BrainMuseumStudio-Rust-x86_64.AppImage` | `chmod +x BrainMuseumStudio-Rust-x86_64.AppImage && ./BrainMuseumStudio-Rust-x86_64.AppImage` |
+| **Linux (x64 Native Rust ⚡ ~8 MB)** | `brain-museum-studio-rust-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` (instant <0.2s launch, zero Python!) |
 | **macOS (Apple Silicon Native Rust ⚡)** | `brain-museum-studio-rust-macos-arm64.tar.gz` | Extract & run `./brain-museum-studio` |
 | **Windows (x64 Native Rust ⚡)** | `brain-museum-studio-rust-windows-x64.zip` | Extract & run `brain-museum-studio.exe` |
 | **Linux (x64 AppImage)** | `BrainMuseumStudio-x86_64.AppImage` | `chmod +x BrainMuseumStudio-x86_64.AppImage && ./BrainMuseumStudio-x86_64.AppImage` |
@@ -219,7 +220,8 @@ Tuck hair behind your ears, gently moisten the forehead band, wait 3–5 seconds
 - [x] `v0.1.2-beta` — Full Native Rust Core Backend (`btleplug` + `rustfft` + `axum` + `rust-embed`, 7.4 MB single binary, <0.2s startup)
 - [x] `v0.1.3-beta` — Closed-Loop AI Neuro-Coach, Antigravity Plugin + MCP Server + `ctl` CLI, Clinical EDF+ Export, Adaptive Flow & Sleep Lab, External OSC Input & Cross-Platform Rust Releases
 - [x] `v0.1.4-beta` — AI-Guided Neuro-Training Programs (Calm/Stress, Mood Uplift FAA, Executive Function TBR, Deep Rest, Creative Flow) + Low-Poly 3D Fox Forest Sanctuary
-- [ ] `v0.1.5-beta` — Tauri v2 native window shell, SQLite longitudinal analytics dashboard, & multi-headset BLE drivers
+- [x] `v0.1.5-beta` — Guided vs. Pro Onboarding, Upgraded 3D Fox Sanctuary (Aurora/Creek/Bridge/Click-to-Focus), Longitudinal Analytics & Printable PDF Report, + Tiny ~8 MB Rust AppImage
+- [ ] `v0.1.6-beta` — Tauri v2 native window shell, SQLite session analytics store, & multi-headset BLE drivers
 - [ ] `v1.0.0` — Production release with signed installers, expanded multi-headset drivers, and full documentation site
 
 ---
@@ -232,30 +234,23 @@ brain-museum-studio/
 │   ├── banner.svg                # Hero README banner
 │   └── screenshots/              # Live studio screenshots
 ├── antigravity-plugin/           # Antigravity Plugin + stdio MCP server + neuro-coach skill
-├── rust-backend/                 # Native Rust single-binary backend (~7.4 MB, <0.2s launch)
+├── rust-backend/                 # Native Rust single-binary backend (~8 MB, <0.2s launch)
 │   ├── Cargo.toml
 │   └── src/
-│       ├── protocol.rs · dsp.rs · device.rs · bridge.rs · edf.rs
-│       ├── ai_coach.rs · ml.rs · bci.rs · neuro_lab.rs · profiles.rs · recorder.rs
+│       ├── protocol.rs · dsp.rs · device.rs · bridge.rs · edf.rs · analytics.rs
+│       ├── ai_coach.rs · trainer.rs · ml.rs · bci.rs · neuro_lab.rs · profiles.rs · recorder.rs
 │       └── server.rs · main.rs   # Axum + rust-embed + `ctl` CLI
 ├── packaging/                    # .desktop, SVG, PNG, ICO desktop assets
 ├── muse2_studio/
-│   ├── protocol.py               # Muse BLE GATT UUIDs & binary packet decoders
-│   ├── dsp.py                    # Pure-NumPy biquad filters, Artifact Gate, FFT, HRV
-│   ├── device.py                 # Unified bleak BLE, Simulator & CSV Replay manager
-│   ├── neuro_lab.py              # Baseline calibration, hybrid cursor, OS input bridge
-│   ├── profiles.py               # Multi-user Brain Profile & saved device manager
-│   ├── bci.py                    # Safe/Armed gesture-to-action trigger engine
-│   ├── bridge.py                 # Zero-dependency OSC 1.0 UDP & optional LSL bridge
-│   ├── ml.py                     # 24-feature Personal Mental State Classifier
-│   ├── recorder.py               # CSV + JSON session & marker recorder
+│   ├── protocol.py · dsp.py · device.py · bridge.py · edf.py · analytics.py
+│   ├── ai_coach.py · trainer.py · neuro_lab.py · profiles.py · bci.py · ml.py · recorder.py
 │   ├── server.py                 # FastAPI REST + 20 FPS WebSocket server
 │   ├── cli.py                    # Native desktop window (pywebview) & CLI entrypoint
 │   └── static/                   # Apple + Google inspired HiDPI web studio
 │       ├── index.html · style.css · manifest.json · icon.png
 │       ├── app.js · brain3d.js · game.js · games_extra.js
-│       ├── meditation.js · matrix.js · web_ble.js
-│       └── studio_extras.js · studio_plus.js · insights.js
+│       ├── meditation.js · matrix.js · web_ble.js · fox_world.js
+│       └── studio_extras.js · studio_plus.js · ai_coach.js · trainer.js · onboarding.js · insights.js
 ├── tests/
 │   ├── test_protocol_and_dsp.py  # 11 protocol, DSP, HRV, ML, BCI & Lab unit tests
 │   └── test_api_e2e.py           # Artifact rejection & FastAPI E2E tests (13 total)

@@ -865,3 +865,81 @@ select:focus, input:focus {
 }
 .guide-card strong { display: block; margin-bottom: 4px; color: var(--text); }
 .guide-card p { margin: 0; color: var(--text-secondary); }
+
+/* v0.1.5-beta Polish: Welcome Onboarding, KPI Strip, Shrine Pills & Tab Fade */
+.tab-panel:not(.hidden) { animation: bmsFadeUp 0.22s ease; }
+@keyframes bmsFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.welcome-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.welcome-card h3 { margin: 2px 0 4px; font-size: 1rem; letter-spacing: -0.015em; }
+.welcome-card p { margin: 0; }
+@media (max-width: 640px) {
+  .welcome-grid { grid-template-columns: 1fr; }
+  .welcome-card { grid-column: span 1 !important; }
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.kpi-tile {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kpi-tile b { font-size: 1.05rem; color: var(--text); }
+@media (max-width: 780px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.shrine-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.shrine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.shrine-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--shrine-col, var(--teal));
+  opacity: 0.35;
+}
+.shrine-pill.awake {
+  color: var(--text);
+  border-color: var(--shrine-col, var(--teal));
+  box-shadow: 0 0 12px rgba(48, 213, 200, 0.22);
+}
+.shrine-pill.awake .shrine-dot { opacity: 1; }

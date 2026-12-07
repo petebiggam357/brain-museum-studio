@@ -134,6 +134,7 @@
       if (ui.debriefText) ui.debriefText.textContent = live.last_completed.debrief || "";
       ui.debriefCard?.classList.remove("hidden");
       refreshStatus();
+      window.BrainMuseumOnboarding?.refreshAnalytics?.();
     }
   }
 
@@ -144,6 +145,7 @@
       updateNotice();
       renderLive(st.live);
       drawHistory(st.history || []);
+      window.BrainMuseumOnboarding?.refreshAnalytics?.();
     } catch (_) {}
   }
 

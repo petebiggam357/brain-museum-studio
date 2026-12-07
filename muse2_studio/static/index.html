@@ -41,7 +41,7 @@
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"/><path d="M3 12h18"/></svg>
         <span>3D Brain</span>
       </button>
-      <button class="seg-tab" data-tab="lab" role="tab">
+      <button class="seg-tab" data-tab="lab" data-pro-tab="1" role="tab">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 9V3"/><path d="M14 9V3"/><path d="M10 9 4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9"/></svg>
         <span>Neuro Lab</span>
       </button>
@@ -57,21 +57,21 @@
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         <span>Meditation</span>
       </button>
-      <button class="seg-tab" data-tab="bci" role="tab">
+      <button class="seg-tab" data-tab="bci" data-pro-tab="1" role="tab">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         <span>BCI</span>
         <span class="pill-chip" id="bci-nav-badge">SAFE</span>
       </button>
-      <button class="seg-tab" data-tab="osc" role="tab">
+      <button class="seg-tab" data-tab="osc" data-pro-tab="1" role="tab">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
         <span>OSC</span>
         <span class="pill-chip" id="osc-nav-badge">OFF</span>
       </button>
-      <button class="seg-tab" data-tab="ml" role="tab">
+      <button class="seg-tab" data-tab="ml" data-pro-tab="1" role="tab">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
         <span>ML Lab</span>
       </button>
-      <button class="seg-tab" data-tab="plus" role="tab">
+      <button class="seg-tab" data-tab="plus" data-pro-tab="1" role="tab">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span>Studio+</span>
       </button>
@@ -104,6 +104,7 @@
         <svg id="ico-sun" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
         <svg id="ico-moon" class="ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       </button>
+      <button id="btn-mode-toggle" class="btn tonal small accent-text" title="Switch between uncluttered Guided Wellness Mode and full Neuroscientist Pro Mode">Pro Mode</button>
       <button id="btn-help" class="btn icon-btn tonal" title="Help &amp; User Guide">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </button>
@@ -676,6 +677,16 @@
           </div>
           <div class="controls">
             <span class="pill-chip on mono" id="fox-hud-pathways">Pathways: 0</span>
+            <div class="filter-pill">
+              <span class="muted">Sky</span>
+              <select id="sel-fox-biome" class="ghost-sel" title="Sky Atmosphere">
+                <option value="auto" selected>Auto Bio</option>
+                <option value="twilight">Twilight</option>
+                <option value="dawn">Golden Dawn</option>
+                <option value="aurora">Aurora</option>
+                <option value="sunset">Sunset</option>
+              </select>
+            </div>
             <label class="toggle-pill">
               <input type="checkbox" id="chk-fox-audio" checked />
               <span>Harmonic Chimes</span>
@@ -683,6 +694,7 @@
             <button id="btn-fox-fullscreen" class="btn primary small">Fullscreen</button>
           </div>
         </div>
+        <div class="shrine-pills" id="fox-shrine-pills" aria-label="Sanctuary Landmarks Progress"></div>
         <div class="med-stage" id="fox-stage" style="height:380px;background:#0d1424">
           <canvas id="fox-canvas"></canvas>
           <div class="med-hud-top">
@@ -767,13 +779,21 @@
         </div>
       </section>
 
-      <!-- Multi-Week Training Progress -->
+      <!-- Multi-Week Training Progress & Longitudinal Analytics -->
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
             <span class="card-eyebrow">Longitudinal Neuroplasticity Progress</span>
-            <h2>Training History &amp; Optimal Reward Trend</h2>
+            <h2>Training History &amp; Analytics Overview</h2>
           </div>
+          <a href="/api/analytics/report.html" target="_blank" rel="noopener" class="btn primary small" style="text-decoration:none">Printable Report (PDF)</a>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-tile"><span class="muted">Sessions</span><b class="mono" id="ana-sessions">0</b></div>
+          <div class="kpi-tile"><span class="muted">Training Time</span><b class="mono" id="ana-minutes">0 min</b></div>
+          <div class="kpi-tile"><span class="muted">Avg Reward</span><b class="mono" id="ana-reward">0%</b></div>
+          <div class="kpi-tile"><span class="muted">Pathways</span><b class="mono" id="ana-pathways">0</b></div>
+          <div class="kpi-tile"><span class="muted">Mood Shift</span><b class="mono" id="ana-mood-delta">—</b></div>
         </div>
         <div class="canvas-shell" style="height:124px">
           <canvas id="train-history-canvas"></canvas>
@@ -1180,9 +1200,12 @@
           <span class="card-eyebrow">Brain Museum Studio · User Guide</span>
           <h2 id="help-title">How to Use Everything</h2>
         </div>
-        <button id="btn-help-close" class="btn icon-btn tonal" title="Close Help">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <div class="controls">
+          <button id="btn-open-welcome" class="btn tonal small">Welcome Tour</button>
+          <button id="btn-help-close" class="btn icon-btn tonal" title="Close Help">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="help-tabs" id="help-tabs">
@@ -1475,6 +1498,50 @@
     </div>
   </div>
 
+  <!-- FIRST-RUN WELCOME & GUIDED ONBOARDING MODAL -->
+  <div class="modal-backdrop hidden" id="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="wel-title">
+    <div class="modal-sheet" style="width:min(780px,100%)">
+      <div class="modal-header">
+        <div class="card-title-group">
+          <span class="card-eyebrow">Welcome to Brain Museum Studio · Zero-Config Neurotech</span>
+          <h2 id="wel-title">Optimize Your Mind — Your Way</h2>
+        </div>
+        <button id="btn-welcome-close" class="btn icon-btn tonal" title="Close">✕</button>
+      </div>
+      <div class="welcome-grid">
+        <div class="welcome-card">
+          <span class="card-eyebrow">Step 1 · Headband or Live Demo</span>
+          <h3>Connect Your Brain</h3>
+          <p class="muted">Pair a Muse 2 / Muse S / 2016 over native Bluetooth LE, or launch our realistic 256 Hz Simulator instantly.</p>
+          <div class="controls" style="margin-top:8px">
+            <button id="btn-wel-scan" class="btn primary small">Scan Muse BLE</button>
+            <button id="btn-wel-sim" class="btn tonal small accent-text">Try Instant Simulator</button>
+          </div>
+          <div id="wel-ble-list" class="form-col" style="margin-top:8px;gap:6px"></div>
+        </div>
+        <div class="welcome-card">
+          <span class="card-eyebrow">Step 2 · Interface Simplicity</span>
+          <h3>Choose Your Workspace</h3>
+          <p class="muted">Switch anytime in the top bar between uncluttered Guided Wellness and full Neuroscientist Pro tools.</p>
+          <div class="controls" style="margin-top:10px">
+            <button id="btn-wel-mode-guided" class="chip">Guided Wellness (5 Tabs)</button>
+            <button id="btn-wel-mode-pro" class="chip active">Neuroscientist Pro (10 Tabs)</button>
+          </div>
+        </div>
+        <div class="welcome-card" style="grid-column:span 2">
+          <span class="card-eyebrow">Step 3 · Quick-Launch Your First Session</span>
+          <h3>Pick a Goal &amp; Enter the 3D Fox Forest</h3>
+          <div class="controls" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+            <button class="btn primary small wel-goal-btn" data-goal="calm_stress_relief">Calm &amp; Stress Relief (5m)</button>
+            <button class="btn tonal small wel-goal-btn" data-goal="mood_uplift_faa">Mood Uplift · FAA (5m)</button>
+            <button class="btn tonal small wel-goal-btn" data-goal="executive_function">Executive Function · TBR (5m)</button>
+            <button class="btn tonal small wel-goal-btn" data-goal="fox_roam">Explore 3D Fox Forest Free-Roam</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/static/app.js"></script>
   <script src="/static/game.js"></script>
   <script src="/static/games_extra.js"></script>
@@ -1487,6 +1554,7 @@
   <script src="/static/ai_coach.js"></script>
   <script src="/static/fox_world.js"></script>
   <script src="/static/trainer.js"></script>
+  <script src="/static/onboarding.js"></script>
   <script src="/static/insights.js"></script>
 </body>
 </html>

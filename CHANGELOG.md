@@ -2,6 +2,15 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.5-beta` — Guided/Pro Onboarding, Upgraded 3D Fox Sanctuary, Longitudinal Analytics & Tiny Rust AppImage ✨🦊📊
+
+### New
+- **Guided vs. Neuroscientist Pro Mode & Welcome Onboarding (`onboarding.js`, `index.html`, `style.css`):** First-run Welcome Onboarding modal guides users in 30 seconds to pair a Muse 2/S or start the Instant Simulator, pick **Guided Wellness (5 focused tabs)** or **Neuroscientist Pro (all 10 advanced tabs)**, and launch a training goal straight into the 3D Fox Forest. Switch anytime from the top bar.
+- **Upgraded Low-Poly 3D Fox Forest Sanctuary (`fox_world.js`):** Added dynamic Sky Biome selector (`Auto Bio`, `Twilight`, `Golden Dawn`, `Aurora` with animated Aurora Borealis ribbons, `Sunset`), meandering low-poly creek with wooden footbridges, interactive click-to-focus on glowing shrines, live Sanctuary Pathway pills, glowing paw aura, and head tracking toward active landmarks.
+- **Longitudinal Analytics & Printable PDF Report (`analytics.rs`, `analytics.py`, `server.rs`, `server.py`):** Added `GET /api/analytics/overview` and `GET /api/analytics/report.html` (1-click print/Save as PDF progress report tracking sessions, training minutes, average reward rate, baseline delta, awakened pathways, and Pre/Post Check-In Mood/Calm/Clarity gains) + live 5-KPI summary strip in **Train**.
+- **Rust Backend Parity & Tiny ~8 MB Rust Linux AppImage (`server.rs`, `release.yml`):** Fixed `/api/profiles/create`, `/api/profiles/calibrate`, and `profile_id` alias parity in Rust, and added `BrainMuseumStudio-Rust-x86_64.AppImage` to cross-platform GitHub Releases.
+- **Expanded Verification:** **26 automated tests passing** (18 Python `pytest` + 8 Rust `cargo test`).
+
 ## `v0.1.4-beta` — AI-Guided Neuro-Training Programs & Low-Poly 3D Fox Forest Sanctuary 🦊🌲🧠
 
 ### New

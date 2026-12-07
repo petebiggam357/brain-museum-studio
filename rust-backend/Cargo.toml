@@ -1,6 +1,6 @@
 [package]
 name = "brain-museum-studio"
-version = "0.1.4-beta"
+version = "0.1.5-beta"
 edition = "2021"
 description = "Brain Museum Studio — Native Rust Muse 2 / Muse S EEG/PPG neurotech studio backend & standalone binary"
 license = "MIT"

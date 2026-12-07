@@ -163,3 +163,16 @@ def test_neuro_trainer_biomarkers_and_lifecycle() -> None:
         assert len(st2["programs"]) == 5
 
     asyncio.run(_run())
+
+
+def test_analytics_overview_and_report_html() -> None:
+    from muse2_studio.server import api_analytics_overview, api_analytics_report
+
+    async def _run() -> None:
+        ov = await api_analytics_overview()
+        assert {"total_sessions", "total_minutes", "total_pathways", "avg_reward_rate_pct", "by_program"}.issubset(ov.keys())
+        rep = await api_analytics_report()
+        html_txt = rep.body.decode("utf-8")
+        assert "Neuro-Training Progress Report" in html_txt and "Print / Save PDF" in html_txt
+
+    asyncio.run(_run())

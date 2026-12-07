@@ -13,12 +13,13 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Set
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import __version__
 from .ai_coach import AiCoachEngine
+from .analytics import build_overview, render_printable_report_html
 from .bci import BCIEngine
 from .bridge import LSLBridge, OSCBridge, decode_osc_eeg_packet
 from .device import MuseDeviceManager
@@ -738,6 +739,18 @@ async def api_trainer_post_checkin(payload: Dict[str, Any]) -> Dict[str, Any]:
 @app.get("/api/trainer/history")
 async def api_trainer_history() -> Dict[str, Any]:
     return {"history": neuro_trainer.history[-50:]}
+
+
+# --- Longitudinal Analytics & Printable Report ---
+@app.get("/api/analytics/overview")
+async def api_analytics_overview() -> Dict[str, Any]:
+    return build_overview(neuro_trainer.history, recorder.list_recordings())
+
+
+@app.get("/api/analytics/report.html")
+async def api_analytics_report() -> HTMLResponse:
+    overview = build_overview(neuro_trainer.history, recorder.list_recordings())
+    return HTMLResponse(content=render_printable_report_html(overview))
 
 
 # --- Clinical EDF+ Recording Export ---

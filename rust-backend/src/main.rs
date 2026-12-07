@@ -1,6 +1,7 @@
 //! Brain Museum Studio — Native Rust Standalone Entrypoint, Server & `ctl` CLI.
 
 mod ai_coach;
+mod analytics;
 mod bci;
 mod bridge;
 mod device;
@@ -337,5 +338,31 @@ mod tests {
         assert_eq!(tr.history.len(), 1);
         assert_eq!(tr.history[0].pathways_activated, 1);
         let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn test_analytics_overview_and_report_html() {
+        let entry = trainer::TrainingHistoryEntry {
+            id: "train_1".into(),
+            ts: 1700000000.0,
+            program_id: "calm_stress_relief".into(),
+            program_title: "Calm & Stress Relief".into(),
+            duration_sec: 300.0,
+            baseline_score: 50.0,
+            session_avg_score: 62.0,
+            delta_score: 12.0,
+            reward_rate_pct: 71.0,
+            pathways_activated: 3,
+            pre_checkin: trainer::CheckIn { calm: 2, mood: 3, clarity: 3, note: String::new() },
+            post_checkin: Some(trainer::CheckIn { calm: 4, mood: 4, clarity: 4, note: "Great".into() }),
+            debrief: "Done".into(),
+        };
+        let ov = analytics::build_overview(&[entry], &[]);
+        assert_eq!(ov.total_sessions, 1);
+        assert_eq!(ov.total_pathways, 3);
+        assert_eq!(ov.avg_calm_gain, Some(2.0));
+        let html = analytics::render_printable_report_html(&ov);
+        assert!(html.contains("Neuro-Training Progress Report"));
+        assert!(html.contains("Calm &amp; Stress Relief"));
     }
 }
