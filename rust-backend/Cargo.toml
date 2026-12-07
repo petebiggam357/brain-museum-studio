@@ -1,6 +1,6 @@
 [package]
 name = "brain-museum-studio"
-version = "0.1.5-beta"
+version = "0.1.6-beta"
 edition = "2021"
 description = "Brain Museum Studio — Native Rust Muse 2 / Muse S EEG/PPG neurotech studio backend & standalone binary"
 license = "MIT"
@@ -23,6 +23,8 @@ clap = { version = "4", features = ["derive"] }
 tracing = "0.1"
 tracing-subscriber = "0.3"
 rand = "0.8"
+tao = "0.30"
+wry = "0.47"
 
 [profile.release]
 opt-level = 3

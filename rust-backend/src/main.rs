@@ -32,7 +32,7 @@ struct Cli {
     #[arg(long, default_value_t = 8765)]
     port: u16,
 
-    /// Open in default browser instead of chromeless app window
+    /// Open in system default browser instead of native desktop window
     #[arg(long)]
     browser: bool,
 
@@ -94,14 +94,7 @@ fn find_free_port(host: &str, start: u16) -> u16 {
     0
 }
 
-fn launch_ui(url: &str, prefer_browser: bool) {
-    if !prefer_browser {
-        for bin in ["brave-browser", "google-chrome", "chromium", "chromium-browser", "microsoft-edge"] {
-            if Command::new(bin).arg(format!("--app={url}")).spawn().is_ok() {
-                return;
-            }
-        }
-    }
+fn open_system_browser(url: &str) {
     #[cfg(target_os = "linux")]
     let _ = Command::new("xdg-open").arg(url).spawn();
     #[cfg(target_os = "macos")]
@@ -167,17 +160,12 @@ async fn run_ctl(url: &str, action: CtlAction) {
     }
 }
 
-#[tokio::main]
-async fn main() {
-    let cli = Cli::parse();
-
-    if let Some(Commands::Ctl { url, action }) = cli.command {
-        run_ctl(&url, action).await;
-        return;
-    }
-
-    tracing_subscriber::fmt::init();
-
+async fn run_backend_server(
+    host: String,
+    start_port: u16,
+    ready_tx: Option<std::sync::mpsc::Sender<String>>,
+    open_browser: bool,
+) {
     let data_root = dirs::home_dir()
         .map(|h| h.join(".brain-museum-studio"))
         .unwrap_or_else(|| PathBuf::from("."));
@@ -186,26 +174,105 @@ async fn main() {
     state.spawn_broadcaster();
     let app = server::build_router(state);
 
-    let port = find_free_port(&cli.host, cli.port);
-    let bind_addr = format!("{}:{port}", cli.host);
+    let port = find_free_port(&host, start_port);
+    let bind_addr = format!("{host}:{port}");
     let listener = tokio::net::TcpListener::bind(&bind_addr)
         .await
         .expect("Failed to bind HTTP listener");
     let actual_port = listener.local_addr().unwrap().port();
-    let url = format!("http://{}:{actual_port}", cli.host);
+    let url = format!("http://{host}:{actual_port}");
 
     println!("🧠 Brain Museum Studio (Rust v{}) listening on {url}", server::VERSION);
 
-    if !cli.headless {
+    if let Some(tx) = ready_tx {
+        let _ = tx.send(url.clone());
+    } else if open_browser {
         let u = url.clone();
-        let browser = cli.browser;
         tokio::spawn(async move {
             tokio::time::sleep(std::time::Duration::from_millis(250)).await;
-            launch_ui(&u, browser);
+            open_system_browser(&u);
         });
     }
 
     axum::serve(listener, app).await.expect("Server error");
+}
+
+fn run_native_window(url: &str) {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+
+    use tao::dpi::LogicalSize;
+    use tao::event::{Event, WindowEvent};
+    use tao::event_loop::{ControlFlow, EventLoop};
+    use tao::window::WindowBuilder;
+
+    let event_loop = EventLoop::new();
+    let window = WindowBuilder::new()
+        .with_title("Brain Museum Studio")
+        .with_inner_size(LogicalSize::new(1400.0, 900.0))
+        .with_min_inner_size(LogicalSize::new(960.0, 640.0))
+        .with_resizable(true)
+        .build(&event_loop)
+        .expect("Failed to create native window");
+
+    let builder = wry::WebViewBuilder::new()
+        .with_url(url)
+        .with_background_color((8, 9, 12, 255));
+
+    #[cfg(target_os = "linux")]
+    let webview = {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        let vbox = window.default_vbox().expect("GTK default vbox missing");
+        builder.build_gtk(vbox).expect("Failed to create native WebKitGTK view")
+    };
+
+    #[cfg(not(target_os = "linux"))]
+    let webview = builder.build(&window).expect("Failed to create native WebView");
+
+    event_loop.run(move |event, _, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        let _ = &webview;
+        if let Event::WindowEvent {
+            event: WindowEvent::CloseRequested,
+            ..
+        } = event
+        {
+            *control_flow = ControlFlow::Exit;
+        }
+    });
+}
+
+fn main() {
+    let cli = Cli::parse();
+
+    if let Some(Commands::Ctl { url, action }) = cli.command {
+        let rt = tokio::runtime::Runtime::new().expect("Tokio runtime");
+        rt.block_on(run_ctl(&url, action));
+        return;
+    }
+
+    tracing_subscriber::fmt::init();
+
+    if cli.headless || cli.browser {
+        let rt = tokio::runtime::Runtime::new().expect("Tokio runtime");
+        rt.block_on(run_backend_server(cli.host, cli.port, None, cli.browser));
+        return;
+    }
+
+    // Default: start Axum + 20 FPS WebSocket server in background thread and run self-contained WebView on main thread
+    let (tx, rx) = std::sync::mpsc::channel();
+    let host = cli.host;
+    let port = cli.port;
+    std::thread::spawn(move || {
+        let rt = tokio::runtime::Runtime::new().expect("Tokio runtime");
+        rt.block_on(run_backend_server(host, port, Some(tx), false));
+    });
+
+    let url = rx.recv().expect("Server failed to start");
+    run_native_window(&url);
 }
 
 #[cfg(test)]

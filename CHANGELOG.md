@@ -2,6 +2,13 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.6-beta` — True Self-Contained Native Desktop Window (`tao` + `wry`) 🪟⚡
+
+### Fixed & Improved
+- **True Self-Contained Native Window (`rust-backend/src/main.rs`, `Cargo.toml`):** Replaced external `brave-browser` / Chromium subprocess launching with a built-in native desktop WebView powered by **`tao` (`v0.30`) + `wry` (`v0.47`)** (WebKitGTK 4.1 on Linux, WKWebView on macOS, WebView2 on Windows). Brain Museum Studio now opens directly inside its own Obsidian-themed standalone desktop window without ever prompting to reinstall or launch Brave/Chrome, and cleanly terminates the local server and BLE stream when the window closes. (Pass `--browser` if you intentionally want a browser tab for Web BLE / Web MIDI.)
+- **Pop!_OS / NVIDIA Wayland Hardening:** Automatically sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` on Linux when unset to prevent WebKitGTK DMA-BUF blank-canvas glitches on Wayland/NVIDIA systems.
+- **CI & Cross-Platform Release Alignment (`ci.yml`, `release.yml`):** Added `libgtk-3-dev` and `libwebkit2gtk-4.1-dev` to Ubuntu 22.04 Rust CI and release builds.
+
 ## `v0.1.5-beta` — Guided/Pro Onboarding, Upgraded 3D Fox Sanctuary, Longitudinal Analytics & Tiny Rust AppImage ✨🦊📊
 
 ### New

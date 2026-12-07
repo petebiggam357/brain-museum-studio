@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.5--beta-0a84ff?style=for-the-badge" alt="Release v0.1.5-beta"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.6--beta-0a84ff?style=for-the-badge" alt="Release v0.1.6-beta"/></a>
   <a href="https://petebiggam357.github.io/brain-museum-studio/"><img src="https://img.shields.io/badge/demo-Web%20BLE%20Live-bf5af2?style=for-the-badge" alt="Live Web BLE Demo"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%20AppImage%20%7C%20macOS%20%7C%20Win%20%7C%20PyQt6-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
@@ -67,10 +67,10 @@ Grab the latest pre-built native desktop app from [**GitHub Releases**](https://
 
 | Platform | Package | How to Run |
 | :--- | :--- | :--- |
-| **Linux (x64 Tiny Rust AppImage ⚡ ~8 MB)** | `BrainMuseumStudio-Rust-x86_64.AppImage` | `chmod +x BrainMuseumStudio-Rust-x86_64.AppImage && ./BrainMuseumStudio-Rust-x86_64.AppImage` |
-| **Linux (x64 Native Rust ⚡ ~8 MB)** | `brain-museum-studio-rust-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` (instant <0.2s launch, zero Python!) |
-| **macOS (Apple Silicon Native Rust ⚡)** | `brain-museum-studio-rust-macos-arm64.tar.gz` | Extract & run `./brain-museum-studio` |
-| **Windows (x64 Native Rust ⚡)** | `brain-museum-studio-rust-windows-x64.zip` | Extract & run `brain-museum-studio.exe` |
+| **Linux (x64 Tiny Rust AppImage ⚡ ~8 MB)** | `BrainMuseumStudio-Rust-x86_64.AppImage` | `chmod +x BrainMuseumStudio-Rust-x86_64.AppImage && ./BrainMuseumStudio-Rust-x86_64.AppImage` *(self-contained native WebKitGTK window — zero browser needed; pass `--browser` if desired)* |
+| **Linux (x64 Native Rust ⚡ ~8 MB)** | `brain-museum-studio-rust-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` *(self-contained native window, instant <0.2s launch!)* |
+| **macOS (Apple Silicon Native Rust ⚡)** | `brain-museum-studio-rust-macos-arm64.tar.gz` | Extract & run `./brain-museum-studio` *(native WKWebView window)* |
+| **Windows (x64 Native Rust ⚡)** | `brain-museum-studio-rust-windows-x64.zip` | Extract & run `brain-museum-studio.exe` *(native WebView2 window)* |
 | **Linux (x64 AppImage)** | `BrainMuseumStudio-x86_64.AppImage` | `chmod +x BrainMuseumStudio-x86_64.AppImage && ./BrainMuseumStudio-x86_64.AppImage` |
 | **Linux (x64 Archive)** | `brain-museum-studio-linux-x64.tar.gz` | Extract & run `./brain-museum-studio` |
 | **macOS (Apple Silicon)** | `brain-museum-studio-macos-arm64.tar.gz` | Extract & open `brain-museum-studio.app` |
@@ -221,7 +221,8 @@ Tuck hair behind your ears, gently moisten the forehead band, wait 3–5 seconds
 - [x] `v0.1.3-beta` — Closed-Loop AI Neuro-Coach, Antigravity Plugin + MCP Server + `ctl` CLI, Clinical EDF+ Export, Adaptive Flow & Sleep Lab, External OSC Input & Cross-Platform Rust Releases
 - [x] `v0.1.4-beta` — AI-Guided Neuro-Training Programs (Calm/Stress, Mood Uplift FAA, Executive Function TBR, Deep Rest, Creative Flow) + Low-Poly 3D Fox Forest Sanctuary
 - [x] `v0.1.5-beta` — Guided vs. Pro Onboarding, Upgraded 3D Fox Sanctuary (Aurora/Creek/Bridge/Click-to-Focus), Longitudinal Analytics & Printable PDF Report, + Tiny ~8 MB Rust AppImage
-- [ ] `v0.1.6-beta` — Tauri v2 native window shell, SQLite session analytics store, & multi-headset BLE drivers
+- [x] `v0.1.6-beta` — True Self-Contained Native Desktop Window (`tao` + `wry`: WebKitGTK / WKWebView / WebView2, zero external browser required)
+- [ ] `v0.1.7-beta` — SQLite session analytics store & multi-headset BLE drivers
 - [ ] `v1.0.0` — Production release with signed installers, expanded multi-headset drivers, and full documentation site
 
 ---
