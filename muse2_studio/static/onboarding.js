@@ -13,6 +13,8 @@
     btnSim: document.getElementById("btn-wel-sim"),
     modeGuided: document.getElementById("btn-wel-mode-guided"),
     modePro: document.getElementById("btn-wel-mode-pro"),
+    coverGuided: document.getElementById("btn-cover-mode-guided"),
+    coverPro: document.getElementById("btn-cover-mode-pro"),
     goalBtns: document.querySelectorAll(".wel-goal-btn"),
     // Longitudinal Analytics KPIs
     anaSessions: document.getElementById("ana-sessions"),
@@ -57,6 +59,8 @@
     }
     ui.modeGuided?.classList.toggle("active", currentMode === "guided");
     ui.modePro?.classList.toggle("active", currentMode === "pro");
+    ui.coverGuided?.classList.toggle("active", currentMode === "guided");
+    ui.coverPro?.classList.toggle("active", currentMode === "pro");
   }
 
   ui.btnMode?.addEventListener("click", () => {
@@ -161,10 +165,7 @@
     });
   });
 
-  // Show Welcome Onboarding automatically on first visit unless user already dismissed it
-  if (!localStorage.getItem("bms-welcomed")) {
-    setTimeout(openWelcome, 250);
-  }
+  // Cover stage provides immediate visual onboarding; Welcome Modal stays accessible via Help -> Welcome Tour or Pair Muse.
 
   // --- 3. Longitudinal Analytics Dashboard Loader ---
   async function refreshAnalytics() {

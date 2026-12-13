@@ -9,15 +9,12 @@
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
-  <!-- Frosted Glass Apple-style Top Bar -->
-  <header class="topbar">
+  <!-- Fixed Unobtrusive Glass Studio Top Bar -->
+  <header class="topbar" id="studio-topbar">
     <div class="brand">
-      <div class="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54Z"/>
-          <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54Z"/>
-        </svg>
-      </div>
+      <button type="button" id="btn-brand-home" class="brand-home" title="Return to Sanctuary Cover">
+        <img src="/static/icon.png" alt="Brain Museum Studio" class="brand-icon" />
+      </button>
       <div class="brand-text">
         <h1>Brain Museum Studio</h1>
         <div class="status-line">
@@ -111,6 +108,41 @@
     </div>
   </header>
 
+  <!-- Full-Bleed 2.5D Parallax Nocturnal Neuro-Sanctuary Cover -->
+  <section id="cover-stage" class="cover-stage" aria-label="Brain Museum Sanctuary Cover">
+    <div class="p-layer p-scene" aria-hidden="true">
+      <img src="/static/assets/parallax/cover-scene.webp" alt="" decoding="async" fetchpriority="high" />
+    </div>
+
+    <div class="cover-title-wrap">
+      <h1 class="cover-title">Brain Museum</h1>
+      <p class="cover-subtitle">Live Muse EEG telemetry, neurofeedback games, and a calm 3D forest sanctuary</p>
+    </div>
+
+    <div class="p-layer p-mid" aria-hidden="true">
+      <img src="/static/assets/parallax/cover-fox-mid.webp" alt="" decoding="async" />
+    </div>
+
+    <div class="p-layer p-near" aria-hidden="true">
+      <img src="/static/assets/parallax/cover-flora-near.webp" alt="" decoding="async" />
+    </div>
+
+    <div class="cover-scrim" aria-hidden="true"></div>
+
+    <div class="cover-footer">
+      <div class="cover-actions">
+        <button type="button" id="btn-cover-enter" class="btn sanctuary lg">Enter Studio</button>
+        <button type="button" id="btn-cover-sim" class="btn glass lg">Instant Simulator</button>
+        <button type="button" id="btn-cover-pair" class="btn ghost-light lg">Pair Muse</button>
+      </div>
+      <div class="cover-mode-switch" role="group" aria-label="Workspace Mode">
+        <button type="button" id="btn-cover-mode-guided" class="cover-mode-btn">Guided Wellness</button>
+        <button type="button" id="btn-cover-mode-pro" class="cover-mode-btn active">Neuroscientist Pro</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="studio-workspace" class="studio-workspace">
   <!-- Contextual Simulator Ribbon -->
   <section class="sim-bar hidden" id="sim-bar">
     <span class="sim-label">Simulator Active</span>
@@ -132,7 +164,6 @@
       <section class="card span-2 hero-card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">256 Hz · Microvolts</span>
             <h2>Neural Waveform</h2>
           </div>
           <div class="toolbar">
@@ -184,7 +215,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Real-Time DSP</span>
             <h2>Cognitive State</h2>
           </div>
           <div class="controls">
@@ -261,7 +291,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">64 Hz · Infrared</span>
             <h2>Optical Pulse</h2>
           </div>
           <span class="muted mono" id="imu-readout">0.00, 0.00, 1.00 g</span>
@@ -275,7 +304,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Live Feed</span>
             <h2>Events &amp; Markers</h2>
           </div>
         </div>
@@ -290,7 +318,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">CSV + JSON</span>
             <h2>Session Recorder</h2>
           </div>
           <span class="rec-indicator" id="rec-status">Idle</span>
@@ -310,7 +337,6 @@
       <section class="card span-2">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Live Cortical Firing &amp; Functional Connectivity</span>
             <h2>3D Interactive Brain</h2>
           </div>
           <div class="controls">
@@ -342,7 +368,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Inter-Region Talking</span>
             <h2>Neural Coherence</h2>
           </div>
         </div>
@@ -366,7 +391,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Neuro-Tracked Focus Sprint</span>
             <h2>Neuro-Pomodoro Deep Work</h2>
           </div>
           <div class="controls">
@@ -400,7 +424,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Santa Cruz Neurofeedback Protocol</span>
             <h2>Personal Baseline &amp; Threshold</h2>
           </div>
           <div class="controls">
@@ -426,7 +449,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Focus Training</span>
             <h2>Neural Levitation</h2>
           </div>
           <div class="controls">
@@ -447,7 +469,6 @@
       <section class="card span-2">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Gyro Steer + Brain/Gesture Click</span>
             <h2>Hybrid Mind Cursor</h2>
           </div>
           <div class="controls">
@@ -497,7 +518,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Row-Column BCI Speller</span>
             <h2>Brainwave Virtual Keyboard</h2>
           </div>
           <div class="controls">
@@ -540,8 +560,8 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow" id="game-eyebrow">Mind-Controlled Side-Scroller · Character: Musey</span>
             <h2 id="game-title">Neuro Runner: Cortex Kingdom</h2>
+            <span class="muted game-subtitle" id="game-eyebrow">Mind-Controlled Side-Scroller · Character: Musey</span>
           </div>
           <div class="controls">
             <div class="filter-pill" id="game-mode-wrap">
@@ -588,7 +608,6 @@
       <section class="card game-card-select active-game-card" data-game="runner">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Platformer · Hero: Musey</span>
             <h2>Neuro Runner</h2>
           </div>
           <span class="pill-chip on">Playable</span>
@@ -601,7 +620,6 @@
       <section class="card game-card-select" data-game="zen">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Relaxation · Pentatonic Audio</span>
             <h2>Alpha Zen Garden</h2>
           </div>
           <span class="pill-chip on">Playable</span>
@@ -614,7 +632,6 @@
       <section class="card game-card-select" data-game="breakout">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Arcade · Gyro + Lasers</span>
             <h2>Blink Breakout</h2>
           </div>
           <span class="pill-chip on">Playable</span>
@@ -627,7 +644,6 @@
       <section class="card game-card-select" data-game="flight">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Glider · Aurora Canyon</span>
             <h2>Focus Flight</h2>
           </div>
           <span class="pill-chip on">Playable</span>
@@ -640,7 +656,6 @@
       <section class="card game-card-select" data-game="invaders">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Space Shooter · Gyro + Plasma</span>
             <h2>Synapse Invaders</h2>
           </div>
           <span class="pill-chip on">Playable</span>
@@ -653,7 +668,6 @@
       <section class="card game-card-select" data-game="memory">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Memory · Pentatonic Ring</span>
             <h2>Theta Memory Pulse</h2>
           </div>
           <span class="pill-chip on">Playable</span>
@@ -672,7 +686,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Mind-Guided 3D Low-Poly Sanctuary · Concentrate on Shrines to Build Pathways</span>
             <h2>Fox Forest Neuro-Sanctuary</h2>
           </div>
           <div class="controls">
@@ -711,7 +724,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">60s Personal Baseline · 65–75% Auto-Shaping Operant Conditioning · Artifact-Gated</span>
             <h2>AI-Guided Neuro-Training Programs</h2>
           </div>
           <div class="controls">
@@ -765,7 +777,6 @@
       <section class="card span-3 hidden" id="train-debrief-card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Session Complete · AI Debrief</span>
             <h2>Post-Session Reflection</h2>
           </div>
         </div>
@@ -783,7 +794,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Longitudinal Neuroplasticity Progress</span>
             <h2>Training History &amp; Analytics Overview</h2>
           </div>
           <a href="/api/analytics/report.html" target="_blank" rel="noopener" class="btn primary small" style="text-decoration:none">Printable Report (PDF)</a>
@@ -809,7 +819,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Stereo Binaural Entrainment &amp; Live Biofeedback · Use Headphones</span>
             <h2>Zen Meditation Sanctuary</h2>
           </div>
           <div class="controls">
@@ -923,7 +932,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Reactive Sci-Fi Neurofeedback · Double-Blink or Jaw to Shift Glyphs</span>
             <h2>Matrix Neurofeedback Mode</h2>
           </div>
           <div class="controls">
@@ -975,7 +983,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Muse S / Muse 2 · Experimental 30s Epoch Estimator (Non-Medical)</span>
             <h2>Nap &amp; Sleep Staging Lab</h2>
           </div>
           <div class="controls">
@@ -999,7 +1006,6 @@
       <section class="card span-3 hidden" id="med-summary-card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Session Complete</span>
             <h2>Stillness Reflection</h2>
           </div>
           <div class="rms-pills">
@@ -1018,7 +1024,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Contemplative History</span>
             <h2>Meditation Journal</h2>
           </div>
         </div>
@@ -1033,7 +1038,6 @@
       <section class="card span-2">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Gesture Automation</span>
             <h2>BCI Trigger Rules</h2>
           </div>
           <div class="controls">
@@ -1068,7 +1072,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Audit Trail</span>
             <h2>Trigger Log</h2>
           </div>
         </div>
@@ -1083,7 +1086,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">UDP · OSC 1.0</span>
             <h2>OSC Broadcaster</h2>
           </div>
           <span class="pill-chip" id="osc-status-badge">Stopped</span>
@@ -1117,7 +1119,6 @@
       <section class="card span-2">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Schema</span>
             <h2>OSC Address Reference</h2>
           </div>
         </div>
@@ -1148,7 +1149,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">24-Feature EEG Classifier</span>
             <h2>Training Dataset</h2>
           </div>
         </div>
@@ -1178,7 +1178,6 @@
       <section class="card span-2">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Live Inference</span>
             <h2>Predicted Mental State</h2>
           </div>
           <span class="pill-chip" id="ml-accuracy-badge">Not Trained</span>
@@ -1197,7 +1196,6 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="card-title-group">
-          <span class="card-eyebrow">Brain Museum Studio · User Guide</span>
           <h2 id="help-title">How to Use Everything</h2>
         </div>
         <div class="controls">
@@ -1311,7 +1309,6 @@
       <section class="card span-2">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Generative Brain-to-Music · Web Audio + Web MIDI</span>
             <h2>Neuro-Synth</h2>
           </div>
           <div class="controls">
@@ -1349,7 +1346,6 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Home Assistant / Hue Webhooks</span>
             <h2>Smart Home Bridge</h2>
           </div>
           <button id="btn-home-arm" class="btn danger small">Ambient Scenes: SAFE</button>
@@ -1373,7 +1369,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Dual-Headband Wi-Fi Link · Inter-Brain Coherence</span>
             <h2>Co-Meditation Synchrony &amp; 2-Player Focus Tug-of-War</h2>
           </div>
           <div class="controls">
@@ -1400,7 +1395,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Closed-Loop Adaptive Neurofeedback · Safety-Clamped · Antigravity MCP Ready</span>
             <h2>AI Neuro-Coach &amp; Researcher Protocol Engine</h2>
           </div>
           <div class="controls">
@@ -1462,7 +1456,6 @@
       <section class="card span-3">
         <div class="card-header">
           <div class="card-title-group">
-            <span class="card-eyebrow">Analytics &amp; Sharing</span>
             <h2>Brain Session Report Card &amp; Stillness Trends</h2>
           </div>
           <button id="btn-export-report" class="btn primary small">Download Report PNG</button>
@@ -1474,12 +1467,13 @@
     </div>
   </main>
 
+  </div>
+
   <!-- 4-STEP GUIDED CALIBRATION WIZARD MODAL -->
   <div class="modal-backdrop hidden" id="wizard-modal" role="dialog" aria-modal="true" aria-labelledby="wiz-step-title">
     <div class="modal-sheet" style="width:min(540px,100%)">
       <div class="modal-header">
         <div class="card-title-group">
-          <span class="card-eyebrow">Personal Brain Profile Setup</span>
           <h2 id="wiz-step-title">Step 1 of 4 · Sensor Fit Check</h2>
         </div>
         <button id="btn-wiz-close" class="btn icon-btn tonal" title="Close">✕</button>
@@ -1503,14 +1497,12 @@
     <div class="modal-sheet" style="width:min(780px,100%)">
       <div class="modal-header">
         <div class="card-title-group">
-          <span class="card-eyebrow">Welcome to Brain Museum Studio · Zero-Config Neurotech</span>
           <h2 id="wel-title">Optimize Your Mind — Your Way</h2>
         </div>
         <button id="btn-welcome-close" class="btn icon-btn tonal" title="Close">✕</button>
       </div>
       <div class="welcome-grid">
         <div class="welcome-card">
-          <span class="card-eyebrow">Step 1 · Headband or Live Demo</span>
           <h3>Connect Your Brain</h3>
           <p class="muted">Pair a Muse 2 / Muse S / 2016 over native Bluetooth LE, or launch our realistic 256 Hz Simulator instantly.</p>
           <div class="controls" style="margin-top:8px">
@@ -1520,7 +1512,6 @@
           <div id="wel-ble-list" class="form-col" style="margin-top:8px;gap:6px"></div>
         </div>
         <div class="welcome-card">
-          <span class="card-eyebrow">Step 2 · Interface Simplicity</span>
           <h3>Choose Your Workspace</h3>
           <p class="muted">Switch anytime in the top bar between uncluttered Guided Wellness and full Neuroscientist Pro tools.</p>
           <div class="controls" style="margin-top:10px">
@@ -1529,7 +1520,6 @@
           </div>
         </div>
         <div class="welcome-card" style="grid-column:span 2">
-          <span class="card-eyebrow">Step 3 · Quick-Launch Your First Session</span>
           <h3>Pick a Goal &amp; Enter the 3D Fox Forest</h3>
           <div class="controls" style="flex-wrap:wrap;gap:8px;margin-top:8px">
             <button class="btn primary small wel-goal-btn" data-goal="calm_stress_relief">Calm &amp; Stress Relief (5m)</button>
@@ -1555,6 +1545,7 @@
   <script src="/static/fox_world.js"></script>
   <script src="/static/trainer.js"></script>
   <script src="/static/onboarding.js"></script>
+  <script src="/static/parallax.js"></script>
   <script src="/static/insights.js"></script>
 </body>
 </html>

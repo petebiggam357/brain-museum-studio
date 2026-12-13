@@ -253,7 +253,7 @@ dependencies = [
 
 [[package]]
 name = "brain-museum-studio"
-version = "0.1.6-beta"
+version = "0.1.7-beta"
 dependencies = [
  "axum",
  "btleplug",

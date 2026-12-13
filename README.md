@@ -3,17 +3,17 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.6--beta-0a84ff?style=for-the-badge" alt="Release v0.1.6-beta"/></a>
+  <a href="https://github.com/petebiggam357/brain-museum-studio/releases"><img src="https://img.shields.io/badge/release-v0.1.7--beta-2dd4bf?style=for-the-badge" alt="Release v0.1.7-beta"/></a>
   <a href="https://petebiggam357.github.io/brain-museum-studio/"><img src="https://img.shields.io/badge/demo-Web%20BLE%20Live-bf5af2?style=for-the-badge" alt="Live Web BLE Demo"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/petebiggam357/brain-museum-studio/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI"/></a>
   <a href="https://github.com/petebiggam357/brain-museum-studio/releases/latest"><img src="https://img.shields.io/badge/platform-Rust%20AppImage%20%7C%20macOS%20%7C%20Win%20%7C%20PyQt6-5e5ce6?style=for-the-badge" alt="Platforms"/></a>
-  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-18%20pytest%20%2B%208%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
+  <a href="#-testing--contributing"><img src="https://img.shields.io/badge/tests-19%20pytest%20%2B%208%20cargo-30d158?style=for-the-badge" alt="Tests"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-30d158?style=for-the-badge" alt="MIT License"/></a>
 </p>
 
 <p align="center">
-  <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — Guided simplicity on the surface, neuroscientist depth underneath.</strong><br/>
-  Welcome Onboarding &amp; Guided/Pro Modes • Low-Poly 3D Fox Forest (Aurora + Creek) • AI-Guided Neuro-Training &amp; Printable PDF Reports • Closed-Loop AI Coach • Antigravity MCP &amp; CLI • Clinical EDF+
+  <strong>Native Linux &amp; cross-platform Muse 2 / Muse S neurotech studio — Nocturnal 2.5D Sanctuary cover on arrival, neuroscientist depth underneath.</strong><br/>
+  Nocturnal 2.5D Parallax Cover • Native WebView Desktop Window • Low-Poly 3D Fox Forest • AI-Guided Neuro-Training &amp; PDF Reports • Closed-Loop AI Coach • Antigravity MCP &amp; CLI • Clinical EDF+
 </p>
 
 <p align="center">
@@ -33,13 +33,13 @@
 
 > Every module works **out of the box** with a real **Muse 2 / Muse S / Muse 2016** headband *or* the built-in **Simulator & CSV Replay** engine.
 
-| Live Monitor (256 Hz EEG · Artifact Gate · FFT · PPG HRV) | 3D Interactive Brain (Coherence Arcs · Spectrogram) |
+| **2.5D Parallax Sanctuary Cover (`v0.1.7-beta`)** | **Live Monitor (256 Hz EEG · Artifact Gate · FFT · PPG HRV)** |
 | :---: | :---: |
-| ![Live Monitor](docs/screenshots/monitor.png) | ![3D Interactive Brain](docs/screenshots/brain3d.png) |
+| ![2.5D Parallax Sanctuary Cover](docs/screenshots/cover_parallax.png) | ![Live Monitor](docs/screenshots/monitor.png) |
+| **3D Interactive Brain (Coherence Arcs · Spectrogram)** | **Upgraded 3D Fox Sanctuary (Aurora Sky · Creek · Click-to-Focus)** |
+| ![3D Interactive Brain](docs/screenshots/brain3d.png) | ![Low-Poly 3D Fox Forest Sanctuary](docs/screenshots/fox_sanctuary.png) |
 | **Brain Museum Arcade (6 Playable Mind-Controlled Games)** | **Matrix Neurofeedback Mode (Fullscreen · Optional Local Ollama)** |
 | ![Brain Museum Arcade](docs/screenshots/games.png) | ![Matrix Neurofeedback Mode](docs/screenshots/matrix.png) |
-| **First-Run Guided Onboarding & Workspace Switcher** | **Upgraded 3D Fox Sanctuary (Aurora Sky · Creek · Click-to-Focus)** |
-| ![First-Run Welcome Onboarding](docs/screenshots/welcome_onboarding.png) | ![Low-Poly 3D Fox Forest Sanctuary](docs/screenshots/fox_sanctuary.png) |
 
 ---
 

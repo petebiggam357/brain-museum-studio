@@ -176,3 +176,32 @@ def test_analytics_overview_and_report_html() -> None:
         assert "Neuro-Training Progress Report" in html_txt and "Print / Save PDF" in html_txt
 
     asyncio.run(_run())
+
+
+def test_static_parallax_and_clean_ui_routes() -> None:
+    from pathlib import Path
+    from muse2_studio.server import STATIC_DIR, index
+
+    async def _run() -> None:
+        root_resp = await index()
+        html_txt = Path(root_resp.path).read_text(encoding="utf-8")
+        assert 'id="cover-stage"' in html_txt
+        assert 'class="card-eyebrow"' not in html_txt
+        assert 'id="game-eyebrow"' in html_txt
+
+    asyncio.run(_run())
+
+    for rel in (
+        "assets/parallax/cover-scene.webp",
+        "assets/parallax/cover-fox-mid.webp",
+        "assets/parallax/cover-flora-near.webp",
+        "parallax.js",
+        "icon.png",
+    ):
+        asset_path = STATIC_DIR / rel
+        assert asset_path.is_file(), f"Missing static asset {asset_path}"
+        assert asset_path.stat().st_size > 500
+
+    css_txt = (STATIC_DIR / "style.css").read_text(encoding="utf-8")
+    assert "transition: all" not in css_txt
+    assert "prefers-reduced-motion" in css_txt

@@ -2,6 +2,14 @@
 
 All notable changes to **Brain Museum Studio** are documented in this file.
 
+## `v0.1.7-beta` — Nocturnal Neuro-Sanctuary UI/UX Redesign (2.5D Parallax Cover) ✨🦊🌌
+
+### Redesigned
+- **Full-Bleed 2.5D Parallax Sanctuary Cover (`index.html`, `parallax.js`, `style.css`, `assets/parallax/*.webp`):** Added a multi-layer depth cover (`cover-scene.webp`, chroma-keyed `cover-fox-mid.webp` spirit fox & amber shrine lantern, and `cover-flora-near.webp` foreground framing corners — only ~66 KB total WebP payload) driven by clamped `requestAnimationFrame` pointer + scroll parallax with full `prefers-reduced-motion` support and zero edge leakage.
+- **Nocturnal Obsidian & Warm Limestone Themes + WCAG AA Contrast:** Refined Dark (`#0A0D14` obsidian slate, `#2DD4BF` bioluminescent teal, `#F5A623` lantern amber) and Light (`#F4F3EF` limestone) design tokens, flattened nested double-bordered containers, removed all 44 redundant uppercase eyebrow kickers, replaced all `transition: all` declarations with explicit property transitions, and replaced the inline SVG icon with a custom geometric cortical-fox `icon.png`.
+- **Unobtrusive Top Navigation & Multi-Viewport Responsiveness:** The fixed glass header reveals cleanly on scroll, focus, or when entering the Studio workspace (switching to `position: sticky` inside Studio views so no toolbar overlaps occur at `1440×900`, `1366×768`, or `390×844`).
+- **Verification & Visual QA:** Audited rendered screenshots across desktop, laptop, and mobile viewports with automated Pillow WCAG 2.1 contrast checks (all 9 typography/button checks `>= 5.1:1`) plus **27 automated tests** (`19 pytest + 8 cargo`).
+
 ## `v0.1.6-beta` — True Self-Contained Native Desktop Window (`tao` + `wry`) 🪟⚡
 
 ### Fixed & Improved
